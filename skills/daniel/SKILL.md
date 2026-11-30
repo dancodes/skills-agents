@@ -30,8 +30,10 @@ Input: `/daniel <description of feature, bug, or change>` or `/daniel <path/to/m
 | Auto | on | `no auto` |
 
 `insta` means a fast one-shot: impl skips the plan and builds the whole change
-at once, and you relay causes without the confirming agent. Everything else
-stays.
+at once, and you relay causes without the confirming agent. Write `insta` in
+impl's prompt, and ask only for the tests of the touched files and lint, run
+once: no break-on-purpose proof, no wider suites, no extra checks. Everything
+else stays.
 
 `auto` means the rounds run without waiting for Daniel. After each round's
 relay, commit it with `commit-workspace.sh` at once, send impl the next commit
