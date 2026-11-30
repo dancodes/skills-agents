@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""Deny jj git push until a passing check has run since the last edit or rewrite."""
+"""Deny jj git push in a repo where /fix-conflict ran until a passing check has run there since the last edit or rewrite."""
 import json
+import os
 import re
 import sys
 
 PUSH = re.compile(r"\bjj\s+(?:[^\s|;&]+\s+)*?git\s+push\b")
 CHANGE = re.compile(r"\bjj\s+(?:[^\s|;&]+\s+)*?(?:squash|rebase|resolve|new|edit|restore|absorb)\b")
 CHECK = re.compile(r"\b(?:typecheck|tsc|test|tests|pytest|vitest|lint)\b")
+CD = re.compile(r"(?:^|&&|;|\|\||\{)\s*cd\s+(\"[^\"]+\"|'[^']+'|[^\s;&|)]+)")
+REPO_FLAG = re.compile(r"\bjj\s+(?:-R|--repository)\s+(\"[^\"]+\"|'[^']+'|[^\s;&|)]+)")
+FIX_COMMAND = "<command-name>/fix-conflict</command-name>"
 EDITS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
 MESSAGE = (
     "Push denied: no passing check ran after the last conflict edit or jj "
@@ -16,30 +20,72 @@ MESSAGE = (
 )
 
 
+def repo_of(path):
+    if not path:
+        return None
+    path = os.path.abspath(path)
+    while True:
+        store = os.path.join(path, ".jj", "repo")
+        if os.path.isdir(store):
+            return os.path.realpath(store)
+        if os.path.isfile(store):
+            with open(store) as pointer:
+                target = pointer.read().strip()
+            return os.path.realpath(os.path.join(path, ".jj", target))
+        parent = os.path.dirname(path)
+        if parent == path:
+            return None
+        path = parent
+
+
+def place(command, cwd):
+    flags = REPO_FLAG.findall(command)
+    dirs = CD.findall(command)
+    target = (flags or dirs or [None])[-1]
+    if target is None:
+        return cwd
+    target = os.path.expandvars(os.path.expanduser(target.strip("\"'")))
+    if "$" in target:
+        return cwd
+    return target if os.path.isabs(target) else os.path.join(cwd or "", target)
+
+
+def entries(lines):
+    for line in lines:
+        try:
+            yield json.loads(line)
+        except ValueError:
+            continue
+
+
+def blocks(entry):
+    content = (entry.get("message") or {}).get("content")
+    return content if isinstance(content, list) else []
+
+
 def calls(lines):
-    failed = set()
-    for line in lines:
-        try:
-            entry = json.loads(line)
-        except ValueError:
+    failed = {block.get("tool_use_id") for entry in entries(lines) for block in blocks(entry)
+              if block.get("type") == "tool_result" and block.get("is_error")}
+    for entry in entries(lines):
+        if entry.get("type") != "assistant":
             continue
-        content = (entry.get("message") or {}).get("content")
-        if not isinstance(content, list):
-            continue
-        for block in content:
-            if block.get("type") == "tool_result" and block.get("is_error"):
-                failed.add(block.get("tool_use_id"))
-    for line in lines:
-        try:
-            entry = json.loads(line)
-        except ValueError:
-            continue
-        content = (entry.get("message") or {}).get("content")
-        if entry.get("type") != "assistant" or not isinstance(content, list):
-            continue
-        for block in content:
+        for block in blocks(entry):
             if block.get("type") == "tool_use":
-                yield block.get("name"), (block.get("input") or {}).get("command", ""), block.get("id") in failed
+                yield (block.get("name"), block.get("input") or {}, entry.get("cwd"),
+                       block.get("id") in failed)
+
+
+def fix_conflict_repos(lines):
+    repos = set()
+    for entry in entries(lines):
+        content = (entry.get("message") or {}).get("content")
+        text = content if isinstance(content, str) else json.dumps(content)
+        skill_call = any(block.get("type") == "tool_use" and block.get("name") == "Skill"
+                         and (block.get("input") or {}).get("skill") == "fix-conflict"
+                         for block in blocks(entry))
+        if skill_call or (entry.get("type") == "user" and FIX_COMMAND in text):
+            repos.add(repo_of(entry.get("cwd")))
+    return repos
 
 
 def last(pattern, text):
@@ -55,14 +101,25 @@ def effect(command, failed):
     return False if change >= 0 else None
 
 
-def denial(command, lines):
+def denial(command, lines, cwd=None):
     if not PUSH.search(command):
         return None
+    target = repo_of(place(command[:PUSH.search(command).end()], cwd))
+    fixed = fix_conflict_repos(lines)
+    if target is not None and fixed and target not in fixed:
+        return None
     checked = True
-    for name, cmd, failed in calls(lines):
-        state = False if name in EDITS else effect(cmd, failed) if name == "Bash" else None
-        if state is not None:
-            checked = state
+    for name, tool_input, entry_cwd, failed in calls(lines):
+        if name in EDITS:
+            where, state = tool_input.get("file_path"), False
+        elif name == "Bash":
+            command_text = tool_input.get("command", "")
+            where, state = place(command_text, entry_cwd), effect(command_text, failed)
+        else:
+            continue
+        if state is None or (target is not None and repo_of(where) != target):
+            continue
+        checked = state
     if effect(command, False) is False:
         checked = False
     return None if checked else MESSAGE
@@ -75,7 +132,7 @@ def main():
             lines = transcript.readlines()
     except (ValueError, OSError):
         return 0
-    message = denial((event.get("tool_input") or {}).get("command", ""), lines)
+    message = denial((event.get("tool_input") or {}).get("command", ""), lines, event.get("cwd"))
     if not message:
         return 0
     print(message, file=sys.stderr)
@@ -83,9 +140,11 @@ def main():
 
 
 def test():
-    def use(i, name, command=""):
-        return json.dumps({"type": "assistant", "message": {"content": [
-            {"type": "tool_use", "id": i, "name": name, "input": {"command": command}}]}})
+    import tempfile
+
+    def use(i, name, command="", cwd=None, **extra):
+        return json.dumps({"type": "assistant", "cwd": cwd, "message": {"content": [
+            {"type": "tool_use", "id": i, "name": name, "input": {"command": command, **extra}}]}})
 
     def result(i, error=False):
         return json.dumps({"type": "user", "message": {"content": [
@@ -108,6 +167,30 @@ def test():
                          result("2")]) is None
     assert denial(push, [use("1", "Bash", "yarn typecheck && jj squash -u"), result("1")]) == MESSAGE
     assert denial("jj squash -u && jj git push -b feat", []) == MESSAGE
+
+    with tempfile.TemporaryDirectory() as root:
+        app, skills, workspace = (os.path.join(root, name) for name in ("app", "skills", "ws"))
+        for repo in (app, skills):
+            os.makedirs(os.path.join(repo, ".jj", "repo"))
+        os.makedirs(os.path.join(workspace, ".jj"))
+        with open(os.path.join(workspace, ".jj", "repo"), "w") as pointer:
+            pointer.write(os.path.join(app, ".jj", "repo"))
+        fix = use("0", "Skill", cwd=app, skill="fix-conflict")
+        rewrite = use("1", "Bash", "jj squash -u", cwd=app)
+        assert denial(push, [fix, rewrite], app) == MESSAGE
+        assert denial(push, [fix, rewrite], workspace) == MESSAGE
+        assert denial(push, [fix, rewrite], skills) is None
+        assert denial(f"cd {skills} && {push}", [fix, rewrite], app) is None
+        assert denial(f"jj -R {skills} git push -b main", [fix, rewrite], app) is None
+        assert denial(f"cd {app} && {push}", [fix, rewrite], skills) == MESSAGE
+        assert denial(push, [fix, rewrite, use("2", "Bash", f"cd {skills} && jj new"),
+                             use("3", "Edit", file_path=os.path.join(skills, "a.md"))], app) == MESSAGE
+        assert denial(push, [fix, rewrite, use("2", "Bash", "yarn lint", cwd=app), result("2"),
+                             use("3", "Bash", f"cd {skills} && jj new", cwd=app),
+                             use("4", "Edit", file_path=os.path.join(skills, "a.md"))], app) is None
+        typed = json.dumps({"type": "user", "cwd": app, "message": {"content": FIX_COMMAND}})
+        assert denial(push, [typed, rewrite], skills) is None
+        assert denial(push, [typed, rewrite], app) == MESSAGE
     print("ok")
 
 
