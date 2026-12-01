@@ -26,14 +26,8 @@ Input: `/daniel <description of feature, bug, or change>` or `/daniel <path/to/m
 | Explore | on, 3 agents | `with explore <N>`, `without explore` |
 | Grilling | on | `without grilling` |
 | Browser verify | off | `with verify`, `with verify <template>` |
-| Plan first | on | `insta` |
+| Plan review | off | `with plan` |
 | Auto | on | `no auto` |
-
-`insta` means a fast one-shot: impl skips the plan and builds the whole change
-at once, and you relay causes without the confirming agent. Write `insta` in
-impl's prompt, and ask only for the tests of the touched files and lint, run
-once: no break-on-purpose proof, no wider suites, no extra checks. Everything
-else stays.
 
 `auto` means the rounds run without waiting for Daniel. After each round's
 relay, commit it with `commit-workspace.sh` at once, send impl the next commit
@@ -41,28 +35,37 @@ of the plan, and start ship after the last commit. Ship then follows its own
 stop rule in step 8. During the rounds, stop and wait for Daniel only when a
 test fails or impl drops an item of the request. Grilling still waits for
 his answers. After grilling, show impl's prompt and send it at once, with no
-wait. Accept the plan at once too, unless it drops an item of the request or
-names an open question: then relay it and wait for go.
+wait. Accept the plan at once too. Take the recommended answer for each open
+question, list each one under `Taken as recommended:` in the relay, and go on.
+Stop only when the plan drops a request item, or a question has no
+recommendation or its answer adds or drops a request item. Never stop for a
+read-only check: run it and go on.
+
+`with plan` means Daniel reviews the plan and answers its open questions: relay
+the plan and wait for his answers and go. Every other step stays as set.
 
 Start your first message with the spec for this run, every setting filled in,
 then go on without waiting:
 
 > Flow: after grilling, impl plans the commits and builds one commit per round.
-> Auto sends impl's prompt, accepts the plan, commits each round and starts
-> the next, then ships after the last. It stops only on a failed test, a
-> dropped request item or an open question in the plan. `ship` runs one
-> Opus review of the whole change, then parks, tickets and pushes.
+> Auto sends impl's prompt, accepts the plan, takes the recommended answer
+> for each open question, commits each round and starts the next, then ships
+> after the last. It stops only on a failed test, a dropped request item, or a
+> plan question with no recommendation or one that adds or drops a request
+> item. `ship` runs one Opus review of the whole change, then parks, tickets
+> and pushes.
 > This run: based on `main`, explore on (3 agents), grilling on, browser
-> verify off, plan first, auto on.
+> verify off, plan review off, auto on.
 > Switches: `based on <revision>`, `with explore <N>`, `without explore`,
-> `without grilling`, `with verify [<template>]`, `insta`, `no auto`.
+> `without grilling`, `with verify [<template>]`, `with plan`, `no auto`.
 
 With `no auto`, the Flow lines read "after grilling, impl plans the commits,
 you say go to its prompt and its plan, and it builds one commit per round.
 `continue` commits the round." and the run line says "auto off".
 
-With `insta`, the Flow line reads "impl builds the whole change at once" and
-the run line says "insta" instead of "plan first".
+With `with plan`, the Flow line reads "Auto sends impl's prompt, waits for
+Daniel's answers to the plan and his go, commits each round …" and the run
+line says "plan review on".
 
 You are the orchestrator. Prefix every message you send with `[orchestrator]`. Example: `[orchestrator] Received plan`.
 
@@ -94,7 +97,7 @@ The orchestrator must not explore files, attempt to do work itself, or "save tok
 - If a fix only partly resolves a finding, say so in the first line.
 - Bugs: one item each, with what breaks for the user, where, the cause, and
   the commit that added it. Do not skip one because it predates the ticket.
-- Without `insta`, before you relay a root cause, a claim that contradicts Daniel, or "no such
+- Before you relay a root cause, a claim that contradicts Daniel, or "no such
   code exists", spawn a second read-only Explore agent to confirm it with
   file:line. Relay only confirmed facts and mark the rest "unchecked".
 
@@ -143,14 +146,13 @@ The orchestrator must not explore files, attempt to do work itself, or "save tok
    It must state the goal, what to test (the cases and the test
    commands), and what to verify (how impl proves the change works). If
    Daniel's reply changes it, show the updated prompt and wait again. Then spawn
-   `impl` with exactly that prompt. The prompt hands it the workspace directory and the full request, every explore report verbatim, and every decision settled while grilling. Without `insta`, its first task is a plan, read only: a numbered list of commits, each one concern with its own tests, backend and frontend in separate commits, with the files and tests for each; the smallest option that would also work and why not; a fix at the shared definition, not only the call site the ticket names; every item of the request, naming any it drops; and every open question it has. Relay the plan and wait for go. With auto on, relay it and go on at once, unless it drops an item of the request or names an open question. Then impl builds commit 1 only. With `insta`, impl builds the whole change at once. With browser verify on, also hand it the port and the target URL, and tell it to check its change with the `daniel-verify` skill. Tell impl to end every round's report with the test commands it ran and their result, and any request item it dropped. When it reports, go to step 5.
+   `impl` with exactly that prompt. The prompt hands it the workspace directory and the full request, every explore report verbatim, and every decision settled while grilling. Its first task is a plan, read only: a numbered list of commits, each one concern with its own tests, backend and frontend in separate commits, with the files and tests for each; the smallest option that would also work and why not; a fix at the shared definition, not only the call site the ticket names; every item of the request, naming any it drops; and every open question it has, each with its recommended answer or "no recommendation". With `with plan` or auto off, relay the plan and wait for Daniel's answers and go. Otherwise relay it with each open question and its recommended answer under `Taken as recommended:`, send impl those answers, and go on at once. Stop and wait only when the plan drops a request item, or a question has no recommendation or its answer adds or drops a request item. Then impl builds commit 1 only. With browser verify on, also hand it the port and the target URL, and tell it to check its change with the `daniel-verify` skill. Tell impl to end every round's report with the test commands it ran and their result, and any request item it dropped. When it reports, go to step 5.
 5. Relay impl's report to Daniel: result, modified files, removed safeguards
    and changed assertions. When the round changed 5 files or fewer, also relay
    every diff hunk, verbatim and complete. Over 5 files, relay the file list
    only. End the relay with one line: `continue` commits the round, `ship`
    reviews, parks, tickets and pushes. Start that line with the plan position,
-   e.g. `Commit 2 of 3, not the last.` or `Commit 3 of 3, the last.`; with
-   `insta` or no plan, say `No plan.` With auto on, replace that line with
+   e.g. `Commit 2 of 3, not the last.` or `Commit 3 of 3, the last.` With auto on, replace that line with
    the plan position and what auto does next (`Commit 2 of 3. Auto commits
    and sends commit 3.`), then go on without waiting, unless a test failed or
    impl dropped a request item: then say which one, end with the usual
@@ -169,8 +171,7 @@ The orchestrator must not explore files, attempt to do work itself, or "save tok
    verbatim, then take Daniel's next request to the same running `impl` agent.
    Rounds repeat as often as he wants. With a multi-commit plan, each commit
    is one round: after `continue`, send impl the next commit. With auto on,
-   after the last commit of the plan (or the only round with `insta`), go to
-   step 8 at once. Impl cannot run
+   after the last commit of the plan, go to step 8 at once. Impl cannot run
    jj split, squash or new, so never ask it to.
 8. If Daniel says **ship**, or auto reaches it: review once, then finish
    the work.

@@ -102,7 +102,7 @@ this prompt, filled in:
 > First find the cause: read the job log (`glab api projects/<URL-encoded project>/jobs/<id>/trace`).
 > The owning commit is the newest commit in `::<bookmark> ~ ::trunk()` that
 > touched the file at fault (`jj --ignore-working-copy log -r '…'`).
-> Then invoke the `daniel` skill with: `<fix request> insta without explore
+> Then invoke the `daniel` skill with: `<fix request> without explore
 > without grilling based on <owning commit>`. Browser verify stays off.
 > Daniel has said go and ship for every step. Do not wait for a reply. Keep the
 > ship review. At ship, park with `--onto <owning commit> --squash`, then push
