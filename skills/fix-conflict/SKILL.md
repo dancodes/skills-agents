@@ -31,13 +31,20 @@ Fix it fully. Every step runs, however small the fix looks.
    the conflicts left. That list is your next work, not a reason to stop.
 6. Repeat from step 2 until `jj log -r 'conflicts() & <stack>'` is empty.
 7. Check at the tip: `jj new <tip>`. Run the typecheck and the lint of every
-   file you resolved, in the foreground. Do not run tests. Take the commands
-   from the repo profile's `notes.md`
+   file you resolved, in the foreground. Take the commands from the repo
+   profile's `notes.md`
    (`"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/daniel/repo-profile.sh" dir`)
    or the repo's CLAUDE.md. Frontend, from `frontend/`: `yarn generate-api`
    (the generated client is gitignored and goes stale after a rebase), then
    `yarn typecheck && yarn lint`. Use package.json scripts only. Never `npx`
-   or `node_modules/.bin/<tool>`: hooks block both.
+   or `node_modules/.bin/<tool>`: hooks block both. Python: `tf-lint`, per
+   `~/.tf-uv-testkit/README.md`.
+   Tests: when a rebase ran before this skill, in this session or as the
+   caller's prompt says (`/daniel-new-day`, `/daniel-mr-babysit`), also run
+   the test files of every file you resolved, and the test files that import
+   them, in the foreground. Frontend: the unit and integration commands of
+   `notes.md`. Python: `tf-run-tests <test paths>`. With no rebase, Daniel
+   only asked to fix conflicts: run no tests.
 8. A check fails: fix it in the working copy, then
    `jj squash -u --into <owner> <path>`, where the owner is the stack commit
    that last touched that file. Rerun step 7.
@@ -53,5 +60,5 @@ Fix it fully. Every step runs, however small the fix looks.
 ## Report
 
 One line per resolved commit: change id, files, which side won. Then the
-check commands and their results, and the pushed bookmarks. In one line, name
+check and test commands and their results, and the pushed bookmarks. In one line, name
 any other conflicted bookmark you left alone.
