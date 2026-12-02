@@ -139,15 +139,16 @@ time zone.
 Give every status update as a table with emojis, not as prose. Open with
 `Status at <HH:MM>:`, then one row per open MR the watch still tracks:
 
-| MR | Pipeline | Approved | Auto-merge | Conflicts | Auto-fix |
-|---|---|---|---|---|---|
-| !7952 | ✅ passed | ⏳ no | 🤖 waiting | ✅ none | 🚫 report only |
-| !7956 | ❌ failed: `frontend.test-integration 6/6` | ⏳ no | 🤖 at 21:00 | ⚠️ yes | 🔧 on |
+| MR | About | Pipeline | Approved | Auto-merge | Conflicts | Auto-fix |
+|---|---|---|---|---|---|---|
+| !7952 | paired sales copy button | ✅ passed | ⏳ no | 🤖 waiting | ✅ none | 🚫 report only |
+| !7956 | greyed-out exterior feature chips | ❌ failed: `frontend.test-integration 6/6` | ⏳ no | 🤖 at 21:00 | ⚠️ yes | 🔧 on |
 
 Use these values in each column:
 
 | Column | Values |
 |---|---|
+| About | 2 to 5 words you write from the MR title that say what the MR is about. Not the full title, its prefix or any substring of it, and no ticket id. |
 | Pipeline | ✅ passed · 🔄 running · ❌ failed: `<job names>` · ⚪ none |
 | Approved | ✅ yes · ⏳ no |
 | Auto-merge | 🤖 waiting (soft MR: the watch sets it when the MR is approved) · 🤖 at `<HH:MM>` (deadline MR: the watch approves and sets it then) · 🤖✅ set by me · 🦊 set in GitLab · 🛑 cancelled by a note |
@@ -155,6 +156,9 @@ Use these values in each column:
 | Notes | 💬 `<count>` |
 | Auto-fix | 🔧 on · 🚫 report only |
 
+- **About:** read each MR's title once, when the watch adds it
+  (`glab api projects/<URL-encoded project>/merge_requests/<N>`, field
+  `title`). Keep the same words for that MR in every table of the watch.
 - **Auto-merge:** tell apart who set it. 🤖✅ means the watch printed an
   `auto-merge: ok` line for that MR. 🦊 means `automerge=True` with no such
   line, so a person set it in GitLab. Never show a bare "off": an open MR is
