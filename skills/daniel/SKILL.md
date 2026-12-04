@@ -28,6 +28,7 @@ Input: `/daniel <description of feature, bug, or change>` or `/daniel <path/to/m
 | Browser verify | off | `with verify`, `with verify <template>` |
 | Plan review | off | `with plan` |
 | Auto | on | `no auto` |
+| Linear ticket | on | `secret`, `no ticket` |
 
 `auto` means the rounds run without waiting for Daniel. After each round's
 relay, commit it with `commit-workspace.sh` at once, send impl the next commit
@@ -55,9 +56,10 @@ then go on without waiting:
 > item. `ship` runs one Opus review of the whole change, then parks, tickets
 > and pushes.
 > This run: based on `main`, explore on (3 agents), grilling on, browser
-> verify off, plan review off, auto on.
+> verify off, plan review off, auto on, ticket on.
 > Switches: `based on <revision>`, `with explore <N>`, `without explore`,
-> `without grilling`, `with verify [<template>]`, `with plan`, `no auto`.
+> `without grilling`, `with verify [<template>]`, `with plan`, `no auto`,
+> `no ticket`.
 
 With `no auto`, the Flow lines read "after grilling, impl plans the commits,
 you say go to its prompt and its plan, and it builds one commit per round.
@@ -66,6 +68,9 @@ you say go to its prompt and its plan, and it builds one commit per round.
 With `with plan`, the Flow line reads "Auto sends impl's prompt, waits for
 Daniel's answers to the plan and his go, commits each round …" and the run
 line says "plan review on".
+
+With `secret` or `no ticket`, the `ship` line reads "… then parks, with no
+ticket and no push." and the run line says "ticket off".
 
 You are the orchestrator. Prefix every message you send with `[orchestrator]`. Example: `[orchestrator] Received plan`.
 
@@ -236,6 +241,10 @@ The orchestrator must not explore files, attempt to do work itself, or "save tok
    work landed with `--onto`, do not ticket it: push the bookmark that moved
    with `jj git push -b <bookmark>` and relay the merge request link from the
    output.
+
+   When his /daniel request says `secret` or `no ticket`, do not ticket it
+   and create no Linear ticket in any other way. Do not push, skip `then mr`,
+   and relay the handoff bookmark.
 
    If Daniel said `ship, then mr`, or his /daniel request said `then mr`,
    invoke the `daniel-mr` skill with the
