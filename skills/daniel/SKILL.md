@@ -69,8 +69,8 @@ With `with plan`, the Flow line reads "Auto sends impl's prompt, waits for
 Daniel's answers to the plan and his go, commits each round …" and the run
 line says "plan review on".
 
-With `secret` or `no ticket`, the `ship` line reads "… then parks, with no
-ticket and no push." and the run line says "ticket off".
+With `secret` or `no ticket`, the `ship` line reads "… then parks and
+pushes, with no ticket." and the run line says "ticket off".
 
 You are the orchestrator. Prefix every message you send with `[orchestrator]`. Example: `[orchestrator] Received plan`.
 
@@ -243,12 +243,18 @@ The orchestrator must not explore files, attempt to do work itself, or "save tok
    output.
 
    When his /daniel request says `secret` or `no ticket`, do not ticket it
-   and create no Linear ticket in any other way. Do not push, skip `then mr`,
-   and relay the handoff bookmark.
+   and create no Linear ticket in any other way. Instead, put a
+   `danielsorichetti/<slug>` bookmark on the parked tip, the slug being the
+   park message in lowercase kebab case, push it with
+   `jj git push --bookmark <it>`, delete the `handoff/` bookmark and relay
+   the merge request link from the output.
 
    If Daniel said `ship, then mr`, or his /daniel request said `then mr`,
    invoke the `daniel-mr` skill with the
    ticket ID, or with the moved bookmark after `--onto`, and relay its report.
+   On a run with no ticket, invoke it with the pushed bookmark and tell it
+   there is no ticket: the title is the park message and the description has
+   no `Closes` line.
 
    Then stop. Do not spawn the `jj` agent and do not squash. The park script
    forgets the workspace, deletes its directory and stops its dev server.
