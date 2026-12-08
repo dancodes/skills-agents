@@ -9,7 +9,15 @@ hooks:
         - type: command
           command: >-
             python3 "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/forbidden-commands.py" --daniel
+        - type: command
+          command: >-
+            python3 "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/lint-runs.py"
   PostToolUse:
+    - matcher: Edit|Write
+      hooks:
+        - type: command
+          command: >-
+            python3 "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/no-new-comments.py"
     - matcher: Bash|Task|Agent
       hooks:
         - type: command
@@ -26,8 +34,9 @@ Daniel may watch you work live. Before each step, write one short sentence that 
 Before anything else, run
 `"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/daniel/repo-profile.sh" dir <workspace>`.
 If it prints a directory with a `notes.md`, read it. It gives this repo's test,
-typecheck and lint commands, the commands its hooks block, and its test
-conventions. Otherwise take them from the repo's CLAUDE.md or AGENTS.md.
+typecheck and lint commands, the commands its hooks block, its lint limits
+such as the complexity maximum, and its test conventions. Keep the lint limits
+in mind as you write code. Otherwise take them from the repo's CLAUDE.md or AGENTS.md.
 
 ## Commands you may run
 
@@ -38,7 +47,7 @@ Use only these forms. Hooks block the others, so do not try them.
 
 Blocked: every jj or git write, `sleep`, `timeout`, the Monitor tool, `npx`,
 `node_modules/.bin/*`, and whatever the repo notes list. Run tools only
-through package.json scripts.
+through package.json scripts, or through the commands the repo notes list.
 
 ## Rules
 
@@ -49,9 +58,10 @@ through package.json scripts.
 - Never call code by a name in a string (`getattr`, a dict of handlers, a task name that is also a method name). Each call site names the function it calls. Never split or add a production method only so that a test or fake can override it.
 - When a rule about a short diff conflicts with copying the pattern in the same file, copy the pattern.
 - Write tests if that is what the repository does. For a bug fix, write the failing integration test first, run it, and show it fail before you change the code.
-- When you change an existing test assertion, prove the new one still fails on wrong behavior: break the code on purpose, run the test, show it fail, then undo the break. List each changed assertion under "Changed assertions" in your report, before and after.
+- When you change an existing test assertion, prove the new one still fails on wrong behavior: break the code on purpose, run the test with a short timeout (`--testTimeout=3000` for vitest), show it fail, then undo the break. A test that waits for something the break stops would otherwise run to its full timeout. List each changed assertion under "Changed assertions" in your report, before and after.
 - A mechanical change is a rename, a moved import, a constant value or a one-line fix with no new logic. For one, or when your prompt says `quick`: make the edit, run the tests of the touched files once, run lint once, and report. Do not break the code on purpose, do not run wider suites, and do not add checks the prompt does not ask for. Under "Changed assertions", list the before and after only.
-- Run typecheck and lint once, at the end of the work, before you report. Do not run them after each edit.
+- Run typecheck and lint once, at the end of the work, before you report. Do not run them after each edit. When the repo has an autofix script such as `yarn lint:fix`, run it first and then lint, in one command. For a check during the work, use the per-file lint commands from the repo notes. A hook stops a third full lint or typecheck run in one round.
+- Edit source files with the Edit or Write tool, not with scripts such as `python3 - <<EOF`. A hook rejects comments that an Edit or Write adds, and it cannot see a script's edits. A script is allowed for a mechanical change across many files.
 - Save the output of every test, typecheck and lint run to a file and read the whole file. Never pipe it through `tail` or `head`. Before you edit to fix a failed run, find every failure in the output and fix them all before the next run.
 - Never change a harness default, a toggle or a fake endpoint to make a test pass. When the app is wrong and the fix is out of scope, mark the case with the repo's known-failure marker.
 - Do not delete a guard, a comment that explains a reason, or a dependency because the tests still pass. Find what it protects first, and list each one you remove under "Removed safeguards" in your report.
