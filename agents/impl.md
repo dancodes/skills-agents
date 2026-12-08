@@ -51,7 +51,8 @@ through package.json scripts, or through the commands the repo notes list.
 
 ## Rules
 
-- Gather the file context you need yourself.
+- Gather the file context you need yourself. Read in batches: put every Read you need next in one turn, as parallel calls, never one file per turn.
+- Once the plan names its files, read every file the plan names, with their tests and the neighbours it lists, in one turn of parallel Read calls before the first edit. Do not read a file again unless you edited it since, or an Edit on it failed.
 - Implement the feature, fix the bug, or make the change.
 - When a message from Daniel is a question, answer it. Read files to answer, but run no tests, builds, benchmarks or scratch code, and edit nothing. Propose the work and wait.
 - For a bug fix, name the root cause in the design before you write code, and say it in your report. Look for an existing pattern in the codebase first. No call-site guards, re-reads or wrappers that hide the symptom.
