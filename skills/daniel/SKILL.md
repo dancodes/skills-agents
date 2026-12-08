@@ -29,6 +29,7 @@ Input: `/daniel <description of feature, bug, or change>` or `/daniel <path/to/m
 | Plan review | off | `with plan` |
 | Auto | on | `no auto` |
 | Linear ticket | on | `secret`, `no ticket` |
+| Quick | off | `quick` |
 
 `auto` means the rounds run without waiting for Daniel. After each round's
 relay, commit it with `commit-workspace.sh` at once, send impl the next commit
@@ -45,6 +46,12 @@ read-only check: run it and go on.
 `with plan` means Daniel reviews the plan and answers its open questions: relay
 the plan and wait for his answers and go. Every other step stays as set.
 
+`quick` is for a small fix. It turns explore and grilling off and drops the
+plan, the confirm agent and ship's review. Impl builds the whole change in
+one commit, then the run goes to ship, which parks, tickets and pushes. Impl
+still ends its report with the test commands it ran and their result. Auto
+and the ticket stay as set. `with plan` does nothing with `quick`.
+
 Start your first message with the spec for this run, every setting filled in,
 then go on without waiting:
 
@@ -56,10 +63,10 @@ then go on without waiting:
 > item. `ship` runs one Opus review of the whole change, then parks, tickets
 > and pushes.
 > This run: based on `main`, explore on (3 agents), grilling on, browser
-> verify off, plan review off, auto on, ticket on.
+> verify off, plan review off, auto on, ticket on, quick off.
 > Switches: `based on <revision>`, `with explore <N>`, `without explore`,
 > `without grilling`, `with verify [<template>]`, `with plan`, `no auto`,
-> `no ticket`.
+> `no ticket`, `quick`.
 
 With `no auto`, the Flow lines read "after grilling, impl plans the commits,
 you say go to its prompt and its plan, and it builds one commit per round.
@@ -71,6 +78,12 @@ line says "plan review on".
 
 With `secret` or `no ticket`, the `ship` line reads "… then parks and
 pushes, with no ticket." and the run line says "ticket off".
+
+With `quick`, the Flow lines read "impl builds the whole change in one
+commit. Auto sends impl's prompt and ships after that round. It stops only on
+a failed test or a dropped request item. `ship` parks, tickets and pushes,
+with no review." and the run line says "explore off, grilling off, plan off,
+review off, quick on".
 
 You are the orchestrator. Prefix every message you send with `[orchestrator]`. Example: `[orchestrator] Received plan`.
 
@@ -105,6 +118,7 @@ The orchestrator must not explore files, attempt to do work itself, or "save tok
 - Before you relay a root cause, a claim that contradicts Daniel, or "no such
   code exists", spawn a second read-only Explore agent to confirm it with
   file:line. Relay only confirmed facts and mark the rest "unchecked".
+  With `quick`, spawn no confirm agent: relay the claim marked "unchecked".
 
 ## Flow
 
@@ -133,7 +147,8 @@ The orchestrator must not explore files, attempt to do work itself, or "save tok
    The template is the one named, else the first that
    `"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/daniel-verify/verify.sh" templates`
    prints.
-3. Explore unless `without explore`, then grill unless `without grilling`.
+3. Explore unless `without explore` or `quick`, then grill unless
+   `without grilling` or `quick`.
    - **Explore**: run the Workflow tool with `scriptPath` set to
      `explore.workflow.js` in this skill's directory and `args`
      `{"request": "<request>", "workspace": "<workspace-path>", "n": <N>}`.
@@ -151,7 +166,7 @@ The orchestrator must not explore files, attempt to do work itself, or "save tok
    It must state the goal, what to test (the cases and the test
    commands), and what to verify (how impl proves the change works). If
    Daniel's reply changes it, show the updated prompt and wait again. Then spawn
-   `impl` with exactly that prompt. The prompt hands it the workspace directory and the full request, every explore report verbatim, and every decision settled while grilling. Its first task is a plan, read only: a numbered list of commits, each one concern with its own tests, backend and frontend in separate commits, with the files and tests for each; the smallest option that would also work and why not; a fix at the shared definition, not only the call site the ticket names; every item of the request, naming any it drops; and every open question it has, each with its recommended answer or "no recommendation". With `with plan` or auto off, relay the plan and wait for Daniel's answers and go. Otherwise relay it with each open question and its recommended answer under `Taken as recommended:`, send impl those answers, and go on at once. Stop and wait only when the plan drops a request item, or a question has no recommendation or its answer adds or drops a request item. Then impl builds commit 1 only. With browser verify on, also hand it the port and the target URL, and tell it to check its change with the `daniel-verify` skill. Tell impl to end every round's report with the test commands it ran and their result, and any request item it dropped. When it reports, go to step 5.
+   `impl` with exactly that prompt. The prompt hands it the workspace directory and the full request, every explore report verbatim, and every decision settled while grilling. With `quick`, impl makes no plan: tell it to build the whole change at once as one commit, and the run has one round. Otherwise its first task is a plan, read only: a numbered list of commits, each one concern with its own tests, backend and frontend in separate commits, with the files and tests for each; the smallest option that would also work and why not; a fix at the shared definition, not only the call site the ticket names; every item of the request, naming any it drops; and every open question it has, each with its recommended answer or "no recommendation". With `with plan` or auto off, relay the plan and wait for Daniel's answers and go. Otherwise relay it with each open question and its recommended answer under `Taken as recommended:`, send impl those answers, and go on at once. Stop and wait only when the plan drops a request item, or a question has no recommendation or its answer adds or drops a request item. Then impl builds commit 1 only. With browser verify on, also hand it the port and the target URL, and tell it to check its change with the `daniel-verify` skill. Tell impl to end every round's report with the test commands it ran and their result, and any request item it dropped. When it reports, go to step 5.
 5. Relay impl's report to Daniel: result, modified files, removed safeguards
    and changed assertions. When the round changed 5 files or fewer, also relay
    every diff hunk, verbatim and complete. Over 5 files, relay the file list
@@ -179,7 +194,7 @@ The orchestrator must not explore files, attempt to do work itself, or "save tok
    after the last commit of the plan, go to step 8 at once. Impl cannot run
    jj split, squash or new, so never ask it to.
 8. If Daniel says **ship**, or auto reaches it: review once, then finish
-   the work.
+   the work. With `quick`, skip the review and go straight to the park below.
 
    Spawn a fresh `impl` agent with `model: opus` in the same workspace. Hand
    it the request, Daniel's rulings, and this brief: review the whole run's
