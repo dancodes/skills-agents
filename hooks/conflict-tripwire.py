@@ -4,7 +4,7 @@
 A misplaced squash cascades a conflict to every descendant, including the
 working copies other agents are sitting on. Caught on the operation that caused
 it the fix is one forward squash; caught later the cause is buried under other
-people's operations, and jj undo has no target to aim at it.
+people's operations, and jj undo can only take back the newest one.
 
 Read-only, and --ignore-working-copy keeps a hook that fires on every Bash call
 from snapshotting a working copy another agent is editing.
@@ -15,7 +15,7 @@ import subprocess
 import sys
 
 # Commands that rewrite commit content, so they can leave a conflict behind.
-REWRITES = re.compile(r"\bjj\s+(?:[^\s|;&]+\s+)*?(?:squash|rebase|split|absorb|restore|backout|revert|edit)\b")
+REWRITES = re.compile(r"\bjj\s+(?:[^\s|;&]+\s+)*?(?:squash|rebase|split|absorb|restore|backout|revert|edit|converge|file\s+delete)\b")
 LISTED = 10
 TEMPLATE = ('change_id.shortest(8) ++ "\\t" ++ bookmarks.join(" ") ++ "\\t" '
             '++ description.first_line() ++ "\\n"')
@@ -74,7 +74,7 @@ def warning(command, cwd, run=jj):
             "squashed into a commit that never touched it, so correct it forward by\n"
             "squashing that content into the commit that owns it, then re-check\n"
             "`jj log -r 'conflicts()'`. Never jj undo: it has no target and takes\n"
-            "whichever operation landed last in this shared repository."
+            "whichever operation landed last, often another agent's."
         )
     return "\n".join(lines)
 
@@ -98,6 +98,9 @@ def test():
     assert REWRITES.search("cd /repo && jj rebase -r abc -d xyz")
     # Returning from a conflict resolution is when it gets snapshotted and rebased.
     assert REWRITES.search("jj edit abc")
+    assert REWRITES.search("jj converge -r abc")
+    assert REWRITES.search("jj file delete -r abc a.ts")
+    assert not REWRITES.search("jj bookmark delete feat")
     assert not REWRITES.search("jj log -r 'conflicts()'")
     assert not REWRITES.search("jj describe -r abc -m 'x'")
 

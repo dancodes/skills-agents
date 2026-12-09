@@ -20,8 +20,9 @@ GLOBAL_RULES = [
      "operation with jj op revert <operation-id>."),
     (r"\bjj\s+(?:undo|redo)\b",
      "jj undo and jj redo are forbidden: they take no target and act on "
-     "whichever operation landed last in this shared repository, which is "
-     "usually another agent's. Correct your work forward with another squash, "
+     "whichever operation landed last. jj refuses one from another workspace, "
+     "but agents sharing this workspace still undo each other's work. Correct "
+     "your work forward with another squash, "
      "or apply the inverse of one named operation with jj op revert "
      "<operation-id>, taking the id from jj op log."),
     (r"\bjj\s+op(?:eration)?\s+abandon\b",
@@ -124,7 +125,8 @@ MONITOR_MESSAGE = (
 
 
 WORKSPACE_WRITE = re.compile(
-    r"\bjj\s+(?:[^\s|;&]+\s+)*?(?:squash|rebase|split|absorb|backout|commit|new"
+    r"\bjj\s+(?:[^\s|;&]+\s+)*?(?:squash|rebase|split|absorb|backout|commit|new|converge"
+    r"|file\s+(?:edit|delete)"
     r"|bookmark\s+(?:move|set|delete|forget|track|untrack)"
     r"|git\s+(?:push|fetch))\b"
 )
@@ -238,6 +240,8 @@ def test():
     assert denial("jj new --no-edit --insert-before @ -m 'x'",
                   "/x/daniel-workspaces/feat") == WORKSPACE_WRITE_MESSAGE
     assert denial("jj git push", "/x/daniel-workspaces/feat") == WORKSPACE_WRITE_MESSAGE
+    assert denial("jj converge -r abc", "/x/daniel-workspaces/feat") == WORKSPACE_WRITE_MESSAGE
+    assert denial("jj file delete -r abc a.ts", "/x/daniel-workspaces/feat") == WORKSPACE_WRITE_MESSAGE
     # Parking is the one write an impl workspace makes, and it stays allowed.
     assert denial("jj describe -m 'feat: x'", "/x/daniel-workspaces/feat") is None
     assert denial("jj bookmark create handoff/feat -r @",

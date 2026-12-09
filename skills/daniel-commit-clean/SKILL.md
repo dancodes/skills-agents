@@ -144,7 +144,7 @@ jj op revert <operation-id>
 Then downgrade that case to `leave`, say why, and continue. `jj op restore`,
 `jj undo`, `jj abandon` and `jj restore` are all forbidden and will be denied —
 they act on whichever operation landed last in this shared repository, which is
-usually another agent's. Never leave a conflict standing and move to the next
+often another agent's. Never leave a conflict standing and move to the next
 case: a second squash landing on top of an unresolved conflict is what turns one
 fix into many.
 

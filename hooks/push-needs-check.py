@@ -6,7 +6,7 @@ import re
 import sys
 
 PUSH = re.compile(r"\bjj\s+(?:[^\s|;&]+\s+)*?git\s+push\b")
-CHANGE = re.compile(r"\bjj\s+(?:[^\s|;&]+\s+)*?(?:squash|rebase|resolve|new|edit|restore|absorb)\b")
+CHANGE = re.compile(r"\bjj\s+(?:[^\s|;&]+\s+)*?(?:squash|rebase|resolve|new|edit|restore|absorb|converge|file\s+delete)\b")
 CHECK = re.compile(r"\b(?:typecheck|tsc|test|tests|pytest|vitest|lint)\b")
 CD = re.compile(r"(?:^|&&|;|\|\||\{)\s*cd\s+(\"[^\"]+\"|'[^']+'|[^\s;&|)]+)")
 REPO_FLAG = re.compile(r"\bjj\s+(?:-R|--repository)\s+(\"[^\"]+\"|'[^']+'|[^\s;&|)]+)")
@@ -167,6 +167,7 @@ def test():
                          result("2")]) is None
     assert denial(push, [use("1", "Bash", "yarn typecheck && jj squash -u"), result("1")]) == MESSAGE
     assert denial("jj squash -u && jj git push -b feat", []) == MESSAGE
+    assert denial("jj file edit -r abc a.ts && jj git push -b feat", []) == MESSAGE
 
     with tempfile.TemporaryDirectory() as root:
         app, skills, workspace = (os.path.join(root, name) for name in ("app", "skills", "ws"))

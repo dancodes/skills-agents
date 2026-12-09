@@ -17,15 +17,11 @@ workspace=$source/../daniel-workspaces/$1
 
 mkdir -p "$(dirname -- "$workspace")"
 jj -R "$source" git fetch
-base=${2:-}
+base=${2:-@-}
 [[ $base == main ]] && base=main@origin
-# With a base revision the working copy starts as `jj new <rev>`, so the work
-# builds on that commit instead of on the current branch tip.
-if [[ -n $base ]]; then
-  jj workspace add --revision "$base" "$workspace"
-else
-  jj workspace add "$workspace"
-fi
+# The working copy starts as `jj new <base>`. Without a base it starts on the
+# parents of @, not on jj's default of the newest immutable ancestor.
+jj workspace add --revision "$base" "$workspace"
 workspace=$(cd -- "$workspace" && pwd)
 
 # The private repo profile links dependencies and generated files that the new
