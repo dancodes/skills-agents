@@ -101,6 +101,9 @@ The orchestrator must not explore files, attempt to do work itself, or "save tok
 - Daniel's question while impl runs: SendMessage it to the running impl agent
   with "answer only, change nothing". If none is alive, spawn a `fork` (it
   already knows the run) and tell it "read only, change no file".
+- Daniel's request for another skill during the run, such as /daniel-proof:
+  spawn a `general-purpose` agent with a full brief, never a `fork`. A fork
+  cannot start agents.
 
 ## Relaying to Daniel
 
