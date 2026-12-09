@@ -21,6 +21,9 @@ Usage:
   video.sh setup                               check ffmpeg, xdotool, node and Chrome; install ffmpeg if missing
   video.sh timeline <steps>                    mm:ss of each "# label" line, and the video length
   video.sh front <target-id>                   bring the tab to the front once, so tab.mjs point can measure it
+  video.sh crop <target-id> <out.png> <targets> [scale]
+                                               under the lock, bring the tab to the front and save the crop
+                                               a shot line saves, without a recording
   video.sh try <target-id> <steps> <out.png>   run the steps with the real mouse, then save one screen frame
   video.sh record <target-id> <steps> <out.mp4>
   video.sh frames <video.mp4> [second ...]     save frames as PNG, default every 10 s and the last second
@@ -38,6 +41,7 @@ main() {
     setup) [[ $# -eq 1 ]] || usage; setup ;;
     timeline) [[ $# -eq 2 ]] || usage; timeline "$2" ;;
     front) [[ $# -eq 2 ]] || usage; front "$2" ;;
+    crop) [[ $# -eq 4 || $# -eq 5 ]] || usage; crop "${@:2}" ;;
     try) [[ $# -eq 4 ]] || usage; try "$2" "$3" "$4" ;;
     record) [[ $# -eq 4 ]] || usage; record "$2" "$3" "$4" ;;
     frames) [[ $# -ge 2 ]] || usage; frames "${@:2}" ;;
@@ -113,6 +117,12 @@ front() {
   curl -sf "$cdp/json/activate/$1" >/dev/null || die "No tab $1. List the tabs: node $here/tab.mjs list"
   fit "$1"
   printf 'Tab %s is in front.\n' "$1"
+}
+
+crop() {
+  front "$1"
+  mkdir -p "$(dirname -- "$2")"
+  node "$here/tab.mjs" crop "$@" </dev/null 9>&-
 }
 
 try() {

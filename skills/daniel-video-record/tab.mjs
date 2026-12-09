@@ -26,11 +26,13 @@ const usage = `Usage:
   tab.mjs eval <id> <expression | @file>        evaluate JS, print the value
   tab.mjs call <id> <Method> [json] ...         send raw DevTools commands in order
   tab.mjs shot <id> <out.png>                   screenshot of the page
-  tab.mjs crop <id> <out.png> <targets> [scale] sharp crop of the box around targets joined by |, default 2x
+  tab.mjs crop <id> <out.png> <targets> [scale] sharp crop of the box around targets joined by |, default 2x;
+                                                the tab must be in front: video.sh crop does that under the lock
   tab.mjs listen <id> <out.jsonl> <seconds> [url-regex]   log requests, failures and console errors
 
 A target is a CSS selector, or text=<exact visible text or aria-label>. Buttons and links win over plain text.
-goto, wait and waitjs stop at once when the tab is on a login page (an auth.* host).`;
+goto, wait and waitjs stop at once when the tab is on a login page (an auth.* host).
+Every command accepts any page dialog, a leave-page prompt included, and prints a line on stderr.`;
 
 const fail = (message) => {
   console.error(message);
@@ -65,7 +67,18 @@ async function connect(url) {
   };
 }
 
-const tab = (targetId) => connect(`ws://127.0.0.1:${port}/devtools/page/${targetId}`);
+async function tab(targetId) {
+  const page = await connect(`ws://127.0.0.1:${port}/devtools/page/${targetId}`);
+  page.on(({ method, params }) => {
+    if (method !== "Page.javascriptDialogOpening") return;
+    page.send("Page.handleJavaScriptDialog", { accept: true }).catch(() => {});
+    console.error(`Accepted a ${params.type} dialog: ${params.message}`);
+  });
+  await page.send("Page.enable");
+  const open = await page.send("Page.handleJavaScriptDialog", { accept: true }).then(() => true, () => false);
+  if (open) console.error("Accepted a page dialog that was already open.");
+  return page;
+}
 
 async function browser() {
   const version = await (await fetch(`${http}/json/version`)).json();
@@ -132,9 +145,10 @@ const loginPage = (page) =>
 async function poll(page, check, seconds, what) {
   const started = Date.now();
   while (Date.now() - started < seconds * 1000) {
-    const value = await check().catch(() => null);
+    const left = (seconds * 1000 - (Date.now() - started)) / 1000;
+    const value = await Promise.race([check().catch(() => null), pause(left)]);
     if (value) return { value, waited: ((Date.now() - started) / 1000).toFixed(1) };
-    const login = await loginPage(page);
+    const login = await Promise.race([loginPage(page), pause(2)]);
     if (login) fail(`The tab is on the login page ${login}. Log in as verify.md says, then run this again.`);
     await pause(0.25);
   }
@@ -143,7 +157,7 @@ async function poll(page, check, seconds, what) {
 
 async function capture(page, params) {
   const result = await Promise.race([page.send("Page.captureScreenshot", params), pause(5)]);
-  if (!result) fail("No screenshot in 5 s: a background tab often does not paint. Take a real frame with video.sh try.");
+  if (!result) fail("No screenshot in 5 s: a background tab often does not paint. Use video.sh crop, or take a real frame with video.sh try.");
   return result;
 }
 
@@ -179,7 +193,8 @@ const commands = {
   async goto(id, url, target = "", seconds = 15) {
     const page = await tab(id);
     const started = Date.now();
-    await page.send("Page.navigate", { url });
+    const navigated = await Promise.race([page.send("Page.navigate", { url }), pause(Number(seconds))]);
+    if (!navigated) fail(`The navigation to ${url} did not start in ${seconds} s.`);
     if (!target) return console.log("navigated");
     await pause(0.5);
     await waitFor(page, target, Number(seconds));

@@ -23,11 +23,12 @@ Run either with no arguments for its usage.
 - **Your tab.** Every agent shares one Chrome. Drive your tab with `$tab` and
   its target id. The `chrome-devtools` MCP has one "selected page" for all
   agents, so a click through it can land in another agent's tab.
-- **The lock.** The screen and the mouse are shared too. `$video try` and
-  `$video record` hold `~/.cache/daniel-verify/screen.lock` and bring your tab
-  to the front, its window sized to fill the screen. They are the only commands that move the real mouse or change
-  the front tab. A call can wait up to 300 s for another agent's recording:
-  set the Bash tool `timeout` to 600000.
+- **The lock.** The screen and the mouse are shared too. `$video try`,
+  `record`, `crop` and `front` hold `~/.cache/daniel-verify/screen.lock` and
+  bring your tab to the front, its window sized to fill the screen. They are
+  the only commands that move the real mouse or change the front tab. A call
+  can wait up to 300 s for another agent's recording: set the Bash tool
+  `timeout` to 600000.
 - **Steps live in a file.** A hook blocks any Bash command whose text has
   `sleep <n>`, also as an xdotool argument or in a heredoc. Write each steps
   file with the Write tool, and change it with the Edit tool, never with
@@ -35,9 +36,13 @@ Run either with no arguments for its usage.
   are blocked as well: `$tab wait`, `$tab waitjs`, `$tab pause` and xdotool
   `sleep` replace them.
 - **Waits end early.** `$tab goto`, `wait` and `waitjs` give up after 15 s,
-  and at once when the tab is on a login page. Pass a longer limit only for a
-  load that `video.md` lists as slower. Never wait for text that you know will
-  not show, to pass time: use `$tab pause`.
+  and at once when the tab is on a login page. Pass a limit above 30 s only
+  for a load or calculation that `video.md` lists, or that the probe
+  measured. Never wait for text that you know will not show, to pass time:
+  use `$tab pause`.
+- **Dialogs close themselves.** Every `$tab` command accepts any page
+  dialog, a leave-page prompt included, and prints a line on stderr.
+  `$tab goto` fails at its limit when the navigation does not start.
 - **No pipes on long calls.** Never pipe `$tab`, `$video` or a setup script
   into `tail`, `head` or `grep`. A call past 180 s moves to the background,
   and the pipe keeps its output empty until the end. Write to a log with
@@ -81,7 +86,10 @@ Done when `$tab list <clone-id>` prints one tab, and it is yours.
 
 Do the flow once on the probe clone with `$tab` commands, without the real
 mouse. Chain the commands of each page state in one Bash call with `&&`, so
-a page costs one turn. Collect four things:
+a page costs one turn. After a click that changes state, check the new state,
+for example its `aria-pressed`, before any long wait: a click on a hidden
+control changes nothing, and the wait then runs to its limit. Collect four
+things:
 
 - **Proof.** Start `$tab listen <id> <dir>/probe.jsonl <seconds> [url-regex]`
   with `run_in_background`, with `<seconds>` about 60 s past what you expect
@@ -152,7 +160,10 @@ mousemove 690 875
   the screen, the video and the real cursor stay out of it. Put it after the
   `sleep` that lets the value settle. Each target must be fully in the
   viewport. Name inline targets: a block element spans the full width.
-  Step 6 checks them.
+  Step 6 checks them. A crop can also come from the probe:
+  `$video crop <id> <out.png> <target> [| <target> ...]` saves the same crop
+  under the lock. Then the steps file needs no `shot` line, and a bad crop
+  costs no retake.
 - Start with a step that closes any browser bubble or infobar over the
   page, such as the one `video.md` lists, when it can show.
 - `type --delay 80 '<text>'` types text. Add a `sleep` for its length after
