@@ -1,16 +1,23 @@
 ---
 name: daniel-proof
-description: Prove each claim of a feature on a local app session with one explained video and sharp cropped screenshots taken during the recording, by chaining /daniel-verify, /daniel-video-record and /daniel-video-annotate. Use ONLY when Daniel asks for proof or invokes /daniel-proof, including through an agent he asked to run it. Never start it on your own.
+description: Prove each claim of a feature on a local app session with one explained video and sharp cropped screenshots taken during the browser check, by chaining /daniel-verify, /daniel-video-record and /daniel-video-annotate. Use ONLY when Daniel asks for proof or invokes /daniel-proof, including through an agent he asked to run it. Never start it on your own.
 ---
 
 # /daniel-proof
 
 Input: the claims to prove (pasted text, a Linear ticket, or a feature description), and optionally the workspace root and the source session. Output, all in the `<dir>` that /daniel-video-record sets:
 - `<slug>-explained.mp4`, the video that /daniel-video-annotate writes
-- `<slug>-shots/<id>.png`, one sharp crop per shot, taken during the recording
+- `<slug>-shots/<id>.png`, one sharp crop per shot, taken during the browser check
 - `<slug>-shots/shots.md`, the manifest
+- `flow/`, the kit that a rerun of the same flow starts from
+
+Run /daniel-proof in an agent that is not a fork, such as a general-purpose agent with a full brief. A fork cannot start the claim agents of step 3.
 
 Each step below runs one of the three skills. Read that skill and follow it, with the changes listed here.
+
+## 0. Reuse a flow kit
+
+When Daniel asks for a flow that was proved before, for example the same proof on the fixed commits, look for its kit in `${TMPDIR:-/tmp}/video-record/*/flow/`. Read the kit first. Reuse its shot list, selectors and prep script. In step 3, check only the shots whose page changed. In step 4, measure again only the targets and timings that moved, then record one take.
 
 ## 1. Start everything in one turn
 
@@ -36,30 +43,35 @@ Cover both sides of each claim. For a claim "X is not adjusted but Y is", show X
 
 Done when every claim has at least one shot and every shot names its must-see values.
 
-## 3. Check in the browser
+## 3. Check in the browser, and take the crops
 
-Run /daniel-verify: the rest of its Setup, then its "Checking a change" on the screens of every shot. Look at each shot in your own tab, read only: never edit values, delete records, or trigger dialogs on the source session.
+Run /daniel-verify: the rest of its Setup, then its "Checking a change" on the screens of every shot. Look at the source session read only: never edit values, delete records, or trigger dialogs on it. Change data only in a clone, made as step 2 of /daniel-video-record says.
+
+When two or more claims sit on different page states, start one Sonnet agent per claim, all in one message. Brief each with its claim and shots, the port, `<dir>`, `<slug>`, the source session, and this step. Tell it: the dev server is running, do not stop it, do not run `set-target`, `$video try` or `$video record`. Each agent opens its own tab, makes its own clone when it changes data, and does this step for its shots. It writes `<dir>/findings-<claim>.md`: per shot, confirmed or contradicts with what the UI shows, the crop path, the requests that prove it, each target as a selector or `text=` target, and each measured timing. Claims on the same page state stay with one agent.
+
+At each shot, once its must-see values are in the right state:
+- Take its crop: `$video crop <tab-id> <dir>/<slug>-shots/<id>.png <target> [| <target> ...]`. It waits for the screen lock, brings the tab to the front and saves the same sharp 2x crop as a `shot` line.
+- Read the crop at once. Take it again in the same state when it is cut off, misses a must-see value or its label, or holds UI the shot does not need. A retake costs no recording. When the targets are far apart, such as a row label and a value ten columns away, split the shot in two.
 
 If the UI contradicts a claim, keep the shot, rename its id to `<id>-contradicts`, and note exactly what the UI shows.
 
-Done when every shot is confirmed or marked as a contradiction.
+Done when every shot is confirmed or marked as a contradiction, and has a legible crop.
 
-## 4. Record, with the shots
+## 4. Record one take
 
 Run /daniel-video-record for one flow that passes every shot in id order. The dev server from step 3 is running: skip its step 1.1 and do not run `set-target`.
 
-- Make the clones in step 2 of /daniel-video-record in one call: three when the flow changes data (the probe, the shot take and the clean take), else one for all.
-- In the probe, find the targets of each shot: the must-see values and their labels, as inline elements. Find the request that proves each shot, when one exists.
-- In the steps file, at each shot, rest the cursor on the must-see value and add a `shot <id> <targets>` line after the value settles.
-- Record the shot take with `$video record`. Chrome flashes each crop on the screen while it draws it, so this take gives the crops and is the rehearsal, but it is not the video. Check its frames and crops in one batch of Reads. Fix the steps file when a click missed, or when a crop is cut off, misses a must-see value or its label, or holds UI the shot does not need. When the targets are far apart, such as a row label and a value ten columns away, split the shot in two.
-- Record the clean take on the next clone, with the same steps file minus the `shot` lines. The pauses then match the shot take, second for second.
+- Make the clones in step 2 of /daniel-video-record in one call: the probe and the take when the flow changes data, else one for both. Make a spare only after a miss.
+- Probe from the findings of step 3. Do not check the claims again. In your own tab, in the state in which the video clicks them, measure the screen coordinates and the wheel counts, and time what step 3 did not.
+- The steps file has no `shot` lines. At each shot, rest the cursor on the must-see value long enough to read it.
+- Record one take on the take clone, and check its frames as step 6 of /daniel-video-record says. Retake on a new clone only when a click missed or a page was still loading. A bad crop is never a reason to retake: take it again with `$video crop` in the probe tab.
 - When the flow passes the 280 s limit, record one video per claim.
 
-Done when the frames of the clean take show every shot, and every crop from the shot take is legible.
+Done when the frames of the take show every shot.
 
 ## 5. Write the manifest
 
-Use the crops you read in step 4; do not open them again. Every must-see label and number has to be legible and match the claim. Then write `shots.md` in that folder, one section per shot in id order:
+Use the crops you read in step 3; do not open them again. Every must-see label and number has to be legible and match the claim. Then write `shots.md` in that folder, one section per shot in id order:
 
 ```markdown
 ## 1a. <title>
@@ -80,9 +92,20 @@ Run /daniel-video-annotate on each recording, with the reading speed or hold fro
 
 Done when its step 6 check passes for every pause.
 
-## 7. Report
+## 7. Keep the flow kit
 
-Per video: the explained MP4 path, its size and duration. The shots folder and `shots.md`. Per shot: the values the crop shows, and the request that proves it. Then the contradictions, the inferred captions, and the console errors and failed requests from the events log. Write "None" when a list is empty.
+Copy into `<dir>/flow/`:
+- the steps file
+- the selector and tag scripts
+- `prep.sh`, the commands that bring a clone's tab to the start state, with the tab id and the clone URL as arguments
+- `shots.md`, the shot list of step 2
+- the findings files of step 3
+
+Done when a rerun can start from `flow/` alone.
+
+## 8. Report
+
+Per video: the explained MP4 path, its size and duration. The shots folder and `shots.md`. The `flow/` folder. Per shot: the values the crop shows, and the request that proves it. Then the contradictions, the inferred captions, and the console errors and failed requests from the events log. Write "None" when a list is empty.
 
 Stop the dev server as the Stop section of /daniel-verify says.
 
