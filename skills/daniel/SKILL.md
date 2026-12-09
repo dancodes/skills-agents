@@ -239,11 +239,18 @@ The orchestrator must not explore files, attempt to do work itself, or "save tok
    command after the snapshot passing `--ignore-working-copy`. Derive the
    message from the request, one line, no mention of Claude or a co-author.
    Write it for someone who has not seen the diff: lead with the area it touches
-   and a colon (`Order import: …`, `CSV export: …`), keep
+   and a colon (`Order import: …`, `CSV export: …`), then an imperative verb
+   with a capital letter that says what the change does (`Fix`, `Add`,
+   `Show`). The part after the colon completes "If applied, this change
+   will …". No period at the end. Aim for 50 characters after the area, never
+   over 72 for the whole line. Keep
    code identifiers in backticks, and cut every word that identifies nothing —
    adjectives like "analysed", "given" or "existing" narrow no set. `/ticket`
    copies this line into the Linear title, where it is read in a list of
    hundreds with no context at all.
+   `KBB comp recs: Fix 500 when two clusters share a closed listing` is
+   right. `KBB comp recs: 500 when two clusters share a closed listing` is
+   wrong: it does not say if the change causes the 500 or fixes it.
    The bookmark goes on the tip, so every round already committed with
    `commit-workspace.sh` is parked with it; the message given here describes the
    last round only, and the earlier commits keep the messages they were

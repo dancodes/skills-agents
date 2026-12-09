@@ -95,6 +95,7 @@ cost-new on the screen, the PDF and the export.
      ```bash
      jj -R "$REPO" describe -r <commit> -m "<one-line summary of the diff>"
      ```
+     Write the summary by the title rules in step 5.
      jj refuses to push undescribed commits, so this is not optional. `describe`
      touches only the message; it is allowed.
 2. **Check for a handoff bookmark.** A change still parked by `/daniel` carries
@@ -109,7 +110,21 @@ cost-new on the screen, the PDF and the export.
    `ToolSearch("select:mcp__claude_ai_Linear__save_issue")`.
 4. Do not fetch or set a cycle.
 5. Title: one commit → that commit's first line. Several commits → write a
-   plain one-line title that covers all of them.
+   plain one-line title that covers all of them. The title must obey these
+   rules. If the commit's first line does not, write a title that does and
+   `jj describe` the commit with it, so the commit and the ticket agree.
+   - Lead with the area and a colon, then an imperative verb with a capital
+     letter: Fix, Add, Show, Remove. The part after the colon completes the
+     sentence "If applied, this change will …".
+   - No period at the end.
+   - Aim for 50 characters after the area, never over 72 for the whole line,
+     not counting the `[<KEY>-NNNN]` id.
+
+   ```
+   Wrong: KBB comp recs: 500 when two clusters share a closed listing
+   Right: KBB comp recs: Fix 500 when two clusters share a closed listing
+   ```
+   The wrong title does not say if the change causes the 500 or fixes it.
 6. Create one ticket per change with `save_issue` (team, assignee, title,
    description; nothing else). Pass real newlines in the description, not
    `\n`. Take `gitBranchName` from each response.

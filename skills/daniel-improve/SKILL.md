@@ -73,9 +73,11 @@ also rename the abbreviations`. Pass it to the agent verbatim.
    base revision, park normally and offer `/daniel-integrate` or `/ticket`.
 
 Write the message for someone who has not seen the diff: the area, a colon,
-then what changed. `Order import: split `_apply_discount` and
-the input guards into their own functions, and drop jargon from the comments`.
-One line, no mention of Claude, no co-author trailer.
+then an imperative verb with a capital letter that says what the change does.
+The part after the colon completes "If applied, this change will …".
+`Order import: Split `_apply_discount` and drop comment jargon`. No period at
+the end. Aim for 50 characters after the area, never over 72 for the whole
+line. One line, no mention of Claude, no co-author trailer.
 
 ## The brief to hand the impl agent
 

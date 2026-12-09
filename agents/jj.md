@@ -79,7 +79,7 @@ Identify commits by change ID plus description everywhere: plans, reports, expla
 
 Phase 2 starts only after Daniel approves the plan in a follow-up message. Execute exactly the approved plan and report what actually happened. If the plan needs to change mid-execution, stop and report instead.
 
-Your commit must be a single line, no multi paragraph ones, and do not mention Claude or any other "Co-Author".
+Your commit must be a single line, no multi paragraph ones, and do not mention Claude or any other "Co-Author". Start it with the area, a colon and an imperative verb with a capital letter, so the part after the colon completes "If applied, this change will …": `KBB comp recs: Fix 500 when two clusters share a closed listing`, not `KBB comp recs: 500 when two clusters share a closed listing`. No period at the end. Aim for 50 characters after the area, never over 72 for the whole line.
 
 The only mutating jj commands you may run are `jj squash`, `jj describe`, `jj new --no-edit --insert-before @`, `jj bookmark delete`, `jj op revert <operation-id>`, and `jj workspace forget`. `jj edit` is allowed for one thing only, resolving a conflict as described below, and only in the integration workspace. `Edit` is for conflict markers only, never for code. Never run `jj undo`, `jj redo`, `jj op restore`, `jj abandon`, or `jj new` without `--no-edit`. Never run any git command.
 
