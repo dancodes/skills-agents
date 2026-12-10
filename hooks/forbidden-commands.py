@@ -7,7 +7,9 @@ command containing $(...) expands to and matches conservatively, so every rule
 fired on any command using command substitution.
 """
 import json
+import os
 import re
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -157,7 +159,7 @@ def denial(command, cwd="", extra=(), scope=None):
         if message:
             return message
     if scope != "daniel":
-        return global_denial(command, extra)
+        return global_denial(command, extra) or push_delete_denial(command, cwd)
     return None
 
 
@@ -174,6 +176,79 @@ def daniel_denial(command, cwd):
             return message
     if inside and WORKSPACE_WRITE.search(command):
         return WORKSPACE_WRITE_MESSAGE
+    return None
+
+
+PUSH_DELETE_MESSAGE = (
+    "Pushing a bookmark or branch deletion is forbidden: it deletes the branch "
+    "on the remote, and the branch may belong to a teammate or hold an open "
+    "MR. jj git push --deleted, a jj git push --bookmark that names a deleted "
+    "bookmark, git push --delete and git push <remote> :<branch> are all "
+    "blocked. If the local bookmark is gone by mistake, set it again; if the "
+    "remote branch has to go, ask Daniel to delete it."
+)
+JJ_PUSH_DELETED = re.compile(r"\bjj\s+(?:[^\s|;&]+\s+)*?git\s+push\b[^;&|]*\s--deleted\b")
+GIT_PUSH_DELETE = re.compile(
+    r"\bgit\s+(?:-\S+\s+)*push\b[^;&|]*(?:\s(?:--delete|-d|--mirror|--prune)\b|\s\+?:[^\s;&|]+)"
+)
+DELETE_THEN_PUSH = re.compile(
+    r"\bjj\s+(?:[^\s|;&]+\s+)*?(?:bookmark|b)\s+(?:delete|d)\b.*\bjj\s+(?:[^\s|;&]+\s+)*?git\s+push\b",
+    re.S,
+)
+
+
+def shell_commands(command):
+    lexer = shlex.shlex(command, posix=True, punctuation_chars=";&|")
+    lexer.whitespace_split = True
+    commands, current = [], []
+    for token in lexer:
+        if token and set(token) <= set(";&|"):
+            commands.append(current)
+            current = []
+        else:
+            current.append(token)
+    return [c for c in commands + [current] if c]
+
+
+def jj_push_deletes(command, cwd):
+    try:
+        commands = shell_commands(command)
+    except ValueError:
+        return False
+    here = cwd or os.getcwd()
+    for tokens in commands:
+        if tokens[0] == "cd" and len(tokens) > 1:
+            here = os.path.join(here, os.path.expanduser(tokens[1]))
+            continue
+        if os.path.basename(tokens[0]) != "jj" or "--dry-run" in tokens:
+            continue
+        if any("$" in t or "`" in t for t in tokens):
+            continue
+        rest = [t for t in tokens[1:] if not t.startswith("-")]
+        if "git" not in rest or rest[rest.index("git") + 1:rest.index("git") + 2] != ["push"]:
+            continue
+        try:
+            result = subprocess.run(
+                tokens + ["--dry-run", "--ignore-working-copy", "--color=never"],
+                cwd=here, capture_output=True, text=True, timeout=15,
+            )
+        except (OSError, subprocess.SubprocessError):
+            continue
+        if re.search(r"\[delete from ", result.stdout + result.stderr):
+            return True
+    return False
+
+
+def push_delete_denial(command, cwd):
+    if JJ_PUSH_DELETED.search(command) or GIT_PUSH_DELETE.search(QUOTED.sub("''", command)):
+        return PUSH_DELETE_MESSAGE
+    if DELETE_THEN_PUSH.search(command):
+        return PUSH_DELETE_MESSAGE + (
+            " Run jj bookmark delete and jj git push as separate commands, so "
+            "the guard can check what the push would delete."
+        )
+    if jj_push_deletes(command, cwd):
+        return PUSH_DELETE_MESSAGE
     return None
 
 
@@ -315,7 +390,42 @@ def test():
     assert denial("jj squash --into abc a.ts", ws, scope="daniel") == WORKSPACE_WRITE_MESSAGE
     assert denial("jj workspace update-stale", ws, scope="global") is None
     assert denial("make slow", extra=extra, scope="global") == "use make fast"
+    assert denial("jj git push --deleted") == PUSH_DELETE_MESSAGE
+    assert denial("jj -R /x/repo git push --remote origin --deleted") == PUSH_DELETE_MESSAGE
+    assert denial("git push --delete origin feat") == PUSH_DELETE_MESSAGE
+    assert denial("git push origin -d feat") == PUSH_DELETE_MESSAGE
+    assert denial("git push origin :feat") == PUSH_DELETE_MESSAGE
+    assert denial("git push origin --mirror") == PUSH_DELETE_MESSAGE
+    assert denial("git push origin HEAD:feat") is None
+    assert denial("jj bookmark delete feat && jj git push -b feat").startswith(PUSH_DELETE_MESSAGE)
+    assert denial("jj bookmark delete handoff/feat", "/x/repo") is None
+    assert denial("jj b d feat; jj git push").startswith(PUSH_DELETE_MESSAGE)
+    assert denial("jj git push --deleted", scope="daniel") is None
+    assert denial("rg -n 'git push --delete' src") is None
+    test_push_dry_run()
     print("ok")
+
+
+def test_push_dry_run():
+    import tempfile
+    with tempfile.TemporaryDirectory() as root:
+        def run(*args, cwd=root):
+            subprocess.run(args, cwd=cwd, capture_output=True, check=True)
+        run("git", "init", "-q", "--bare", "remote.git")
+        run("jj", "git", "init", "repo")
+        repo = os.path.join(root, "repo")
+        run("jj", "git", "remote", "add", "origin", "../remote.git", cwd=repo)
+        run("jj", "commit", "-m", "a", cwd=repo)
+        run("jj", "bookmark", "create", "-r", "@-", "keep", "gone", cwd=repo)
+        run("jj", "git", "push", "-b", "keep", "-b", "gone", cwd=repo)
+        run("jj", "bookmark", "delete", "gone", cwd=repo)
+        assert denial("jj git push -b gone", repo, scope="global") == PUSH_DELETE_MESSAGE
+        assert denial("jj git push -b 'glob:*'", repo, scope="global") == PUSH_DELETE_MESSAGE
+        assert denial(f"cd {repo} && jj git push --bookmark gone", root,
+                      scope="global") == PUSH_DELETE_MESSAGE
+        assert denial("jj git push -b keep", repo, scope="global") is None
+        assert denial("jj git push --tracked", repo, scope="global") is None
+        assert denial("jj git push", repo, scope="global") is None
 
 
 if __name__ == "__main__":

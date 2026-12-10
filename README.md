@@ -46,7 +46,7 @@ mod's tests with `claude plugin test mods/<name>`.
 | Mod | What |
 |---|---|
 | `usage-footer` | 5h and weekly usage, with time to reset, in the prompt footer |
-| `guards` | global hooks: `forbidden-commands.py --global` (also bans Monitor in subagents, `sleep` and `timeout`), `conflict-tripwire.py`, `question-turn.py` |
+| `guards` | global hooks: `forbidden-commands.py --global` (also bans Monitor in subagents, `sleep`, `timeout` and pushes that delete a remote branch), `conflict-tripwire.py`, `question-turn.py` |
 | `tool-timer` | shows `took 12.4s` under a tool call's row when it ran past `thresholdSeconds` (default 5) |
 
 To add a mod, create `mods/<name>/` and add `{ "name": "<name>", "source": "./<name>" }`
