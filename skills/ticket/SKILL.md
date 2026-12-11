@@ -22,7 +22,7 @@ cycle, even if that file names one.
 
 ## Description
 
-Write it from the change's diff and from this conversation. Two parts, in
+Write it from the change's diff and from this conversation. These parts, in
 this order:
 
 1. **Summary.** 2 to 4 short sentences, under 60 words, in plain English.
@@ -30,9 +30,13 @@ this order:
    Write for someone who uses the app but does not read code. No file names,
    field names, function names, rule codes, commit ids or numbers that need
    context.
-2. **`+++ Technical details`**, closed by a lone `+++` line. Everything else
-   goes here: the change list, worked examples with numbers, side effects,
-   out of scope, repro steps, commits, files, tests and QA clone ids.
+2. **`## User stories`**, only when the ticket carries user stories. User
+   stories are not technical details: they go here, right after the summary
+   and above the fold. Write them in plain language, with no field names,
+   file names or code. Put the field mapping behind a story inside the fold.
+3. **`+++ Technical details`**, closed by a lone `+++` line. Everything
+   technical goes here: the change list, worked examples with numbers, side
+   effects, out of scope, repro steps, commits, files, tests and QA clone ids.
 
 Nothing technical goes above the `+++` line. Use `##` headings inside the
 folded part only when it has more than one topic.
