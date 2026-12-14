@@ -139,10 +139,10 @@ time zone.
 Give every status update as a table with emojis, not as prose. Open with
 `Status at <HH:MM>:`, then one row per open MR the watch still tracks:
 
-| MR | About | Pipeline | Approved | Auto-merge | Conflicts | Auto-fix |
-|---|---|---|---|---|---|---|
-| !7952 | paired sales copy button | ✅ passed | ⏳ no | 🤖 waiting | ✅ none | 🚫 report only |
-| !7956 | greyed-out exterior feature chips | ❌ failed: `frontend.test-integration 6/6` | ⏳ no | 🤖 at 21:00 | ⚠️ yes | 🔧 on |
+| MR | About | Pipeline | Approved | Auto-merge | Conflicts | Notes | Auto-fix |
+|---|---|---|---|---|---|---|---|
+| !7952 | paired sales copy button | ✅ passed | ⏳ no | 🤖 waiting | ✅ none | 0 | 🚫 report only |
+| !7956 | greyed-out exterior feature chips | ❌ failed: `frontend.test-integration 6/6` | ⏳ no | 🤖 at 21:00 | ⚠️ yes | 💬 2 | 🔧 on |
 
 Use these values in each column:
 
@@ -153,7 +153,7 @@ Use these values in each column:
 | Approved | ✅ yes · ⏳ no |
 | Auto-merge | 🤖 waiting (soft MR: the watch sets it when the MR is approved) · 🤖 at `<HH:MM>` (deadline MR: the watch approves and sets it then) · 🤖✅ set by me · 🦊 set in GitLab · 🛑 cancelled by a note |
 | Conflicts | ✅ none · ⚠️ yes |
-| Notes | 💬 `<count>` |
+| Notes | 💬 `<count>` · `0` |
 | Auto-fix | 🔧 on · 🚫 report only |
 
 - **About:** read each MR's title once, when the watch adds it
@@ -163,8 +163,9 @@ Use these values in each column:
   `auto-merge: ok` line for that MR. 🦊 means `automerge=True` with no such
   line, so a person set it in GitLab. Never show a bare "off": an open MR is
   always waiting for the watch, set, or cancelled.
-- **Notes:** add the column only when at least one MR has a nonzero
-  `comments=` or `open_threads=` count. Put 💬 only before a nonzero count.
+- **Notes:** show the column in every table, for every MR. The value is the
+  watch's `comments=` count: notes written by people, without system notes,
+  the `--ignore` usernames and Daniel. Put 💬 only before a nonzero count.
   Show a zero as `0`, with no emoji.
 - **Auto-fix:** 🔧 for a deadline MR, and for a soft MR that Daniel turned
   fixes on for. 🚫 for any other soft MR.
