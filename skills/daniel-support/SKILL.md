@@ -59,20 +59,38 @@ then read it with Read.
      --jq '[.traces[] | {t:.traceID, r:.rootTraceName, d:.durationMs, s:.startTimeUnixNano}] | sort_by(.s) | .[] | "\(.s) \(.d)ms \(.r) \(.t)"' \
      > <scratchpad>/timeline.log 2>&1
    ```
-   Then fetch only the traces that look wrong with `gcx traces get`.
+   `durationMs` here is the span of the whole trace id, not of one request.
+   The frontend reuses one trace id for several unrelated requests: a
+   `market_analysis_single` trace showed 51 s while its own span took 7.9 s.
+   Never report it as a request duration. Fetch the trace with
+   `gcx traces get <id> -o json`, take the duration of the span named after
+   the route, and list the other routes in the same trace.
 
 3. **Find the failure.** Look for non-2xx statuses, `ERROR` lines, long
    durations, and repeated calls. To look inside one request:
    ```bash
-   gcx traces get <trace id> -o json
+   gcx traces get <trace id> -o json > <scratchpad>/trace.json 2> <scratchpad>/trace.err
    ```
+   Keep stdout and stderr in separate files: mixed, they break JSON parsing.
+   To explain failed exports, fetch every error trace this way and print per
+   trace the root route, `session_id`, status, and every `exception` span
+   event (type and message). Group by cause and count distinct sessions.
 
 4. **Search wider when needed.** TraceQL with `gcx traces query`, for example
    `'{ span.<session attribute> = "<id>" && status = error }'`. Use
    `gcx traces labels` to list attributes and `gcx traces labels -l <name>`
-   for values. Use `gcx logs query` for Loki logs in the same window.
+   for values; it has no `--since` flag. Use `gcx logs query` for Loki logs
+   in the same window. To find a session by user email, use
+   `gcx traces query ... --since 72h --limit 1` for the trace id and read
+   `session_id` from the trace. `user_email` sits on only some spans, so
+   `24h` can return nothing.
 
 5. **Report.** Give the timeline of what the user did, the request that
    failed, its body and error, and the likely cause in the code. Add a Grafana
    link when it helps: pass `--share-link` to `gcx traces query` with
-   `--since` or `--from/--to`.
+   `--since` or `--from/--to`. To link one trace, build an Explore URL
+   `https://grafana.truefootage.tech/explore?schemaVersion=1&orgId=1&panes=<urlencoded JSON>`
+   with a small python script and write the links to a log file. The pane is
+   ```json
+   {"gcx":{"datasource":"<tempo uid>","queries":[{"datasource":{"type":"tempo","uid":"<tempo uid>"},"query":"<trace id>","queryType":"traceql","refId":"A"}],"range":{"from":"<start ms - 60000>","to":"<start ms + duration ms + 120000>"}}}
+   ```
