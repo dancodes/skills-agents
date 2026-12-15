@@ -29,6 +29,12 @@ and the request body. No profile: stop and ask Daniel for one.
 Check gcx works: `gcx config check`. A fail means the token or the context is
 wrong; report the error and ask Daniel.
 
+## Output goes to a log file
+
+Never pipe `gcx` or `timeline.py` output through `head` or `tail`. Redirect
+the full output to a log file in the scratchpad directory (`> <scratchpad>/x.log 2>&1`),
+then read it with Read.
+
 ## Steps
 
 1. **Find the window.** Get the session id and, if Daniel knows it, when the
@@ -45,7 +51,15 @@ wrong; report the error and ask Daniel.
    `--from`/`--to` (RFC3339) to zoom in, `--chars 0` for full bodies and
    `--request-attr` if the profile names a different body attribute. A
    `WARNING hit --limit` line means requests are missing: narrow the window.
-   The script fetches each trace, so 200 traces take about two minutes.
+   The script fetches each trace, so 200 traces take about two minutes and
+   a busy session can pass four minutes. For a fast timeline, list the
+   traces without fetching them, to a log file:
+   ```bash
+   gcx traces query '{ span.session_id = "<id>" }' --since 30m --limit 100 \
+     --jq '[.traces[] | {t:.traceID, r:.rootTraceName, d:.durationMs, s:.startTimeUnixNano}] | sort_by(.s) | .[] | "\(.s) \(.d)ms \(.r) \(.t)"' \
+     > <scratchpad>/timeline.log 2>&1
+   ```
+   Then fetch only the traces that look wrong with `gcx traces get`.
 
 3. **Find the failure.** Look for non-2xx statuses, `ERROR` lines, long
    durations, and repeated calls. To look inside one request:
