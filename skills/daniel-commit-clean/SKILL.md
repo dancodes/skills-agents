@@ -8,9 +8,6 @@ hooks:
         - type: command
           command: >-
             python3 "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/forbidden-commands.py" --daniel
-        - type: command
-          command: >-
-            python3 "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/squash-target-check.py"
 ---
 
 # /daniel-commit-clean

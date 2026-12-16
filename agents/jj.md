@@ -9,9 +9,6 @@ hooks:
         - type: command
           command: >-
             python3 "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/forbidden-commands.py" --daniel
-        - type: command
-          command: >-
-            python3 "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/hooks/squash-target-check.py"
   PostToolUse:
     - matcher: Bash|Task|Agent
       hooks:
@@ -127,9 +124,6 @@ Prove the target owns the file, once per file while planning and again before ea
 - Both empty: the file is new to that lineage. Safe.
 
 If no target passes, make a new commit with `jj new --no-edit --insert-before @` and say so in the report.
-
-A hook runs this same check and denies the squash when the target does not own
-the file, so run it yourself rather than discovering it there.
 
 `/daniel-integrate` hands you the `handoff-owners.py` table, which has run this
 check over every file in the handoff and resolved a target for each one. It
