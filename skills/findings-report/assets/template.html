@@ -45,12 +45,15 @@ code { font-family: var(--mono); font-size: 12px; background: var(--panel); bord
 h1 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
 .sub { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
 .sub b { color: var(--ink); font-weight: 500; }
-.right { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
-.sib { font-size: 12px; color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); }
+.right { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; align-self: flex-start; gap: 6px; min-height: 26px; margin-left: auto; }
+.sib { margin-right: 6px; font-size: 12px; color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--line); }
 .sib:hover { color: var(--ink); }
 .seg { display: inline-flex; padding: 2px; gap: 2px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
 .seg button { border: 0; background: transparent; padding: 4px 11px; border-radius: 6px; font-size: 12.5px; color: var(--muted); cursor: pointer; }
 .seg button[aria-checked="true"], .seg button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08); }
+.right .seg { padding: 1px; gap: 1px; border-radius: 5px; }
+.right .seg button { position: relative; padding: 0 5px; border-radius: 3px; font-size: 10px; line-height: 13px; }
+.right .seg button::after { content: ""; position: absolute; inset: -7px 0; }
 
 .view { display: grid; gap: 12px; padding-block: 12px; align-content: start; }
 .prose { max-width: 72ch; display: grid; gap: 10px; }
@@ -129,7 +132,7 @@ tr.tot td { font-weight: 600; border-top: 1px solid var(--ink); }
 
 /* page */
 .app { max-width: 1080px; }
-.bar-nav { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; }
+.bar-nav { width: 100%; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; }
 .bar-nav a { color: var(--muted); text-decoration: none; }
 .bar-nav a:hover { color: var(--ink); }
 .standfirst { margin: 0; font-size: 14px; line-height: 1.6; color: var(--ink); }
@@ -177,15 +180,15 @@ figcaption { margin-top: 6px; font-size: 11.5px; color: var(--muted); }
       <span class="sub">SHORT SCOPE · <b>branch or repo</b> · N findings</span>
     </div>
     <div class="right">
-      <nav class="bar-nav" aria-label="Findings">
-        <a href="#i1">01 · SHORT LABEL</a>
-        <a href="#i2">02 · SHORT LABEL</a>
-      </nav>
       <div class="seg" role="radiogroup" aria-label="Theme">
         <button type="button" role="radio" data-mode="light" aria-checked="true">Light</button>
         <button type="button" role="radio" data-mode="dark" aria-checked="false">Dark</button>
       </div>
     </div>
+    <nav class="bar-nav" aria-label="Findings">
+      <a href="#i1">01 · SHORT LABEL</a>
+      <a href="#i2">02 · SHORT LABEL</a>
+    </nav>
   </header>
 
   <main>

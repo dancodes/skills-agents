@@ -51,10 +51,10 @@ usual shape), then come back here.
 
 ## Structure
 
-Header (title, mono scope line, finding nav, theme switch) → eyebrow,
-standfirst, meta row → at-a-glance rows linking to each section → severity and
-effort table → cross-cutting callout → one `section.issue` per finding →
-footer that states what was and was not examined.
+Header (title, mono scope line, theme switch, then the finding nav on its own
+row) → eyebrow, standfirst, meta row → at-a-glance rows linking to each
+section → severity and effort table → cross-cutting callout → one
+`section.issue` per finding → footer that states what was and was not examined.
 
 Per finding: ordinal, symptom heading, tags (`.fl crit|warn|ok`) → root cause
 callout → optional figure → numbered mechanism steps with code blocks → data

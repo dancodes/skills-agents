@@ -44,7 +44,7 @@ thing, and a Light / Dark switch in the header. The Quote Report DTO page in
 
 - **Fonts.** Geist for text, Geist Mono for code, names and tree rows.
 - **Sizes.** Title 18/600. Body 13/1.45. Mono rows 12.5. Tables and chips 12.
-  Labels and secondary text 11.5. Tags 10.5–11.
+  Labels and secondary text 11.5. Tags 10.5–11. Header switches 10.
 - **Spacing.** Header 14 top / 12 bottom over a hairline. Sections 12 block
   padding. Gaps 10–12. Pane header 6×12. Table cells 5×12. Rule cells 9×12.
   Radius 8 panels, 6 tabs, 4 chips, 99 tags. Side gutter
@@ -53,6 +53,10 @@ thing, and a Light / Dark switch in the header. The Quote Report DTO page in
   --line --accent --accent-soft`, plus `--crit --warn --ok` and their `-soft`
   pairs for status. Light is the default and has high contrast. Dark
   redefines the tokens under `:root[data-mode="dark"]`.
+- **Header.** The title row holds the title and, at its right end, the Theme
+  and Name style switches at half height (10px text). View tabs, when the page
+  has them, fill their own row below at equal widths. On a phone the switches
+  drop below the title, still right-aligned, and the tabs scroll sideways.
 - **Theme switch.** Every page has the Light / Dark switch, light first,
   saved in `localStorage` key `daniel-artifact-mode`. It sets `data-mode`;
   `data-theme` belongs to the viewer.
@@ -69,8 +73,8 @@ thing, and a Light / Dark switch in the header. The Quote Report DTO page in
   through these rules.
 - **Tables.** Hairline rows, 11px muted headers, right-aligned tabular
   numbers, muted row numbers only when order matters.
-- **Tabs.** Optional. A segmented control in the header, routed by `#hash`,
-  for pages with distinct views.
+- **Tabs.** Optional. `nav.seg`, the last child of `header.top` and outside
+  `.right`, routed by `#hash`, for pages with distinct views.
 - **Facts.** A rules strip: a four-column bordered grid, each cell a bold
   title and one or two short lines.
 - **Words.** Plain English, short labels, real values over invented ones.

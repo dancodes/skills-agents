@@ -23,8 +23,9 @@ Top to bottom, nothing else:
    `<Name> Interface` when the scope is not a ticket. The mono sub line has
    the branch or path, the change id in `<b>`, `<n> new classes` (count it
    from `TYPES` in the script, never by hand) and `box size = fields held`.
-   On the right: the Light / Dark switch, then the tabs `Boxes` / `Tree`
-   (`data-view="boxes"` / `data-view="tree"`).
+   Right of the title: the Light / Dark and Name style switches. Below, on
+   their own full-width row: the tabs `Boxes` / `Tree` (`data-view="boxes"` /
+   `data-view="tree"`).
 2. **Rules strip** (`.rules`, four cells), only in the Boxes view. The
    cells, in this order:
    - one cell per entry point, showing its path as chips joined by `→`
@@ -43,10 +44,10 @@ Page CSS under `/* page */` is only:
 
 ```css
 .app { padding-bottom: 0; }
-#v-boxes { --stage-top: 197px; }
+#v-boxes { --stage-top: 239px; }
 ```
 
-`--stage-top` is the space above the stage plus 12px. Use 197px with a
+`--stage-top` is the space above the stage plus 12px. Use 239px with a
 one-line sub title and a rules strip whose lines wrap to three or fewer.
 Raise it if the 1280×760 check scrolls.
 

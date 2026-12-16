@@ -59,7 +59,7 @@ function renderTreemap(el, opts) {
   const o = Object.assign({
     depths: [1, 2, "all"],
     depth: "all",
-    height: "max(460px, calc(100vh - 250px))",
+    height: "max(460px, calc(100vh - 292px))",
     unit: ["item", "items"],
     leafLine: () => "",
     groupLine: null,

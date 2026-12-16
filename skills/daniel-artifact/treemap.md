@@ -44,9 +44,9 @@ Top to bottom, nothing else:
 
 1. **Header** from `base.html`. Title: `<Ticket or scope> <Noun>`, two to
    four words. The mono sub line has the branch or path, the change id in
-   `<b>`, and the totals (count them in the script). On the right: the
-   Light / Dark switch, the Name style switch, then the tabs `Map` / `List`
-   (`data-view="map"` / `data-view="list"`).
+   `<b>`, and the totals (count them in the script). Right of the title: the
+   Light / Dark and Name style switches. Below, on their own full-width row:
+   the tabs `Map` / `List` (`data-view="map"` / `data-view="list"`).
 2. **Rules strip** (`.rules`, four cells), only in the Map view: the four
    numbers a reader asks first. For a change: new source, tests, renames
    only, and flagged items. Compute each one from the data.
@@ -94,7 +94,7 @@ or `crit` from the `.fl` styles. Put your own measures on the leaf, such as
   the leaf count.
 - `leafTip(leaf)`: extra HTML lines for the tip.
 - `height`: CSS height of the stage. Default
-  `max(460px, calc(100vh - 250px))`.
+  `max(460px, calc(100vh - 292px))`.
 
 It returns `{ render, zoom, root }`. The map lays itself out again when the
 stage changes size, so it draws on its own when its tab opens.

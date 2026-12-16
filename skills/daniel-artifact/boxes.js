@@ -1,5 +1,5 @@
 document.head.insertAdjacentHTML("beforeend", `<style>
-.stage { display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: minmax(0, 1fr); gap: 12px; min-width: 0; height: max(480px, calc(100vh - var(--stage-top, 197px))); }
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: minmax(0, 1fr); gap: 12px; min-width: 0; height: max(480px, calc(100vh - var(--stage-top, 239px))); }
 .mapcard { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; }
 .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; min-width: 0; font-family: var(--mono); font-size: 11.5px; }
 .crumbs button { border: 0; background: transparent; padding: 1px 4px; border-radius: 4px; cursor: pointer; color: var(--muted); }
