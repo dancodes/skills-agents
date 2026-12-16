@@ -33,8 +33,8 @@ LEGEND = """How to read this
   A M D  added, modified, deleted path.
 
   touched by <id>   a branch commit whose own diff includes this path. These are
-                    the only candidates: squashing into a commit that never
-                    touched the path conflicts through every descendant.
+                    the candidates the report picks from. A target Daniel names
+                    does not have to be one of them.
   -> <id>           the resolved target. The reason follows in parentheses:
      only commit    the single candidate, so no line-level check was needed.
      removes        that commit wrote the lines this handoff deletes, read from
@@ -282,7 +282,7 @@ def report(rev, root, commits, deleted, label=None):
         for path in scaffolding[:10]:
             print(f"  {path}")
 
-    print("Draft commands, verify each target before running:\n")
+    print("Draft commands:\n")
     for cid in sorted(groups, key=lambda c: -depth[c]):
         paths = groups[cid]
         joined = " \\\n    ".join(sorted(set(paths)))
