@@ -15,7 +15,9 @@ Light recon inline is fine: list files, one grep, read a signature. Do just enou
 
 ## 2. Split and pick a model
 
-Split the work into parts that do not depend on each other. Give each part one model:
+Split the work into parts that do not depend on each other. Split by the unit that must be learned, such as a site or a codebase area, not by data shards. Shards of one unit repeat the same discovery.
+
+Give each part one model:
 
 | Model | Jobs |
 |---|---|
@@ -43,7 +45,7 @@ Every brief carries all of these fields:
 - **Scope**: the files or folders it may touch, and whether it may edit.
 - **Ruled out**: what you already know or excluded.
 - **Done when**: one checkable condition.
-- **Budget**: 15 tool calls for Sonnet. At the budget it stops and lists what is left.
+- **Budget**: 15 tool calls for Sonnet, 40 for browser agents. At the budget it stops and lists what is left.
 - **Output**: full findings to `<scratchpad>/complex/<label>.md`, and a reply of 10 lines or fewer with the file path.
 
 A brief is the agent's only context. Name exact paths, symbols and commands.
@@ -64,6 +66,7 @@ A Sonnet agent reports it is unsure, hits its budget, or fails your spot-check: 
 
 - Parallel agents edit separate files only. When two parts touch the same file, run them one after the other.
 - Code that will be committed goes through `/daniel`. This skill covers research, analysis, checks and throwaway edits.
+- A step that needs Daniel's permission, such as one with side effects, stays inline unless the brief states that permission. A subagent does not get it from your conversation. Ask Daniel before you spawn.
 
 ## Recipes
 
