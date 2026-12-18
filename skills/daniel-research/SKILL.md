@@ -11,17 +11,29 @@ Before you start agents, ask about each unclear input: a date with no month,
 a place with two meanings, a count with no unit. A wrong guess wastes every
 agent run.
 
+Also ask whether agents may take a step with side effects that the data sits
+behind: a seat hold, a cart, an order or a login. A subagent does not get the
+user's permission from your conversation, and auto mode blocks it at that
+step. Put the permission in the brief, or do that step yourself.
+
 ## 2. Open a tab
 
 - Use the `stealth-chrome` MCP server. Load its tools in one ToolSearch call:
-  `select:mcp__stealth-chrome__new_page,mcp__stealth-chrome__navigate_page,mcp__stealth-chrome__take_screenshot,mcp__stealth-chrome__evaluate_script,mcp__stealth-chrome__click,mcp__stealth-chrome__take_snapshot,mcp__stealth-chrome__close_page,mcp__stealth-chrome__list_pages`.
+  `select:mcp__stealth-chrome__new_page,mcp__stealth-chrome__navigate_page,mcp__stealth-chrome__take_screenshot,mcp__stealth-chrome__evaluate_script,mcp__stealth-chrome__click,mcp__stealth-chrome__take_snapshot,mcp__stealth-chrome__close_page,mcp__stealth-chrome__list_pages,mcp__stealth-chrome__list_network_requests`.
 - `chrome-devtools` needs a Chrome already on port 9222. If `list_pages`
   fails, use `stealth-chrome`. Do not try to start a Chrome.
-- Open your own tab with `new_page`. Pass its `pageId` on every call. Close
-  it when you are done. Never touch a tab you did not open.
+- Open your own tab with `new_page`, and set `isolatedContext` to your own
+  label. Agents in one Chrome share cookies, so on ticket sites one agent's
+  order cancels another's. Pass its `pageId` on every call. Close it when
+  you are done. Never touch a tab you did not open.
 
 ## 3. Get to the data
 
+- Before you read pages one by one, find the site's API or form flow. Open
+  one page and run `list_network_requests`. Then write one `evaluate_script`
+  that reads every item with same-origin `fetch`. When the data renders by
+  script, load each page in a hidden same-origin iframe and read its DOM.
+  Read many items in one call.
 - Build the URL. Put the full request in the query text, plus the
   language and currency or unit parameters (for Google: `hl=en`, `curr=EUR`).
   This is faster and more stable than filling in forms.
@@ -49,6 +61,8 @@ agent run.
 - For a big snapshot, save it to a file and grep it (5 s timeout).
 - Read values from the result rows. Summary headers ("from X", "starting
   at") often match no row.
+- Check the item's own title or label on each result page, not only on the
+  listing. A listing parser can attach a row to the wrong item.
 - Some views ignore your inputs and show general data (explore and
   inspiration pages). Label that data as indicative only.
 
@@ -66,11 +80,13 @@ agent run.
 
 ## 6. Fan out
 
-- Start one agent for each independent subject, in parallel. Each agent
-  works in its own tab of the same Chrome. Tabs do not conflict.
+- Start one agent for each site, in parallel. Split by site, not by date
+  or another data slice: two agents on one site learn it twice. Each agent
+  works in its own tab and isolated context of the same Chrome.
 - Give every agent the same brief: the goal, the constraints, a baseline
-  to beat, the tool list from step 2, the URL patterns that worked, a budget
-  of about 40 browser calls, and one output row format.
+  to beat, the tool list from step 2, the URL patterns, ids and counting
+  method that worked, a budget of about 40 browser calls, and one output
+  row format.
 - Use Sonnet for browsing agents. An agent takes about 8 to 10 minutes.
 - Merge the rows into one table. Rank by the user's measure, and state
   any adjustments you made (part days, unit conversions).
