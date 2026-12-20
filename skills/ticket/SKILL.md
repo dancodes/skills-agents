@@ -25,11 +25,12 @@ cycle, even if that file names one.
 Write it from the change's diff and from this conversation. These parts, in
 this order:
 
-1. **Summary.** 2 to 4 short sentences, under 60 words, in plain English.
-   Say what a user sees go wrong or what now works, and why it matters.
-   Write for someone who uses the app but does not read code. No file names,
-   field names, function names, rule codes, commit ids or numbers that need
-   context.
+1. **Summary.** Two sentences, 25 to 30 words in all, each under 20 words.
+   Plain prose: no title, field or heading. Daniel rated 21 words thin, and
+   34 words or a third sentence too much. Say what a user sees go wrong or
+   what now works, and why it matters. Write for someone who uses the app
+   but does not read code. No file names, field names, function names, rule
+   codes, commit ids or numbers that need context.
 2. **`## User stories`**, only when the ticket carries user stories. User
    stories are not technical details: they go here, right after the summary
    and above the fold. Write them in plain language, with no field names,
@@ -37,6 +38,8 @@ this order:
 3. **`+++ Technical details`**, closed by a lone `+++` line. Everything
    technical goes here: the change list, worked examples with numbers, side
    effects, out of scope, repro steps, commits, files, tests and QA clone ids.
+   For a bug, open the fold with `## Steps to reproduce` and
+   `## Expected result`.
 
 Nothing technical goes above the `+++` line. Use `##` headings inside the
 folded part only when it has more than one topic.
@@ -44,9 +47,9 @@ folded part only when it has more than one topic.
 Example:
 
 ```
-Cost Approach totals could be $1 off from Spark. We rounded each cost line
-and then added them. Spark adds first and rounds once. Now both show the same
-cost-new on the screen, the PDF and the export.
+Cost Approach totals could be $1 off from Spark, because we rounded each line
+before adding. Now we add first and round once, so screen, PDF and export
+match Spark.
 
 +++ Technical details
 
