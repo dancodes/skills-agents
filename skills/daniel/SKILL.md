@@ -99,11 +99,12 @@ The orchestrator must not explore files, attempt to do work itself, or "save tok
   to impl word for word ("read only, change no file") and relay only the
   answer.
 - Daniel's question while impl runs: SendMessage it to the running impl agent
-  with "answer only, change nothing". If none is alive, spawn a `fork` (it
-  already knows the run) and tell it "read only, change no file".
+  with "answer only, change nothing". If none is alive, spawn a
+  `general-purpose` agent whose brief holds the request, the workspace path,
+  what impl reported so far and the question, and tell it "read only, change
+  no file".
 - Daniel's request for another skill during the run, such as /daniel-proof:
-  spawn a `general-purpose` agent with a full brief, never a `fork`. A fork
-  cannot start agents.
+  spawn a `general-purpose` agent with a full brief.
 
 ## Relaying to Daniel
 
@@ -160,9 +161,10 @@ The orchestrator must not explore files, attempt to do work itself, or "save tok
      lens what it found.
    - **Grill**: invoke the `mattpocock-skills:grilling` skill on the request.
      Treat the explore reports as facts already found. When a question needs a
-     fact they lack, spawn a `fork` to find it, since you still read no files.
-     It already has the request, the reports and Daniel's answers, so the
-     brief is only the question plus "read only, change no file".
+     fact they lack, spawn a `general-purpose` agent to find it, since you
+     still read no files. Its brief holds the request, the explore reports,
+     Daniel's answers so far and the question, plus "read only, change no
+     file".
      Move on only when Daniel confirms you share an understanding.
 4. Write impl's prompt, then show it to Daniel whole and verbatim, and wait
    for go. With auto on, do not wait: spawn impl right after you show it.

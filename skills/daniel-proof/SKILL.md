@@ -11,7 +11,7 @@ Input: the claims to prove (pasted text, a Linear ticket, or a feature descripti
 - `<slug>-shots/shots.md`, the manifest
 - `flow/`, the kit that a rerun of the same flow starts from
 
-Run /daniel-proof in an agent that is not a fork, such as a general-purpose agent with a full brief. A fork cannot start the claim agents of step 3.
+Run /daniel-proof in a `general-purpose` agent with a full brief, so it can start the claim agents of step 3.
 
 Each step below runs one of the three skills. Read that skill and follow it, with the changes listed here.
 

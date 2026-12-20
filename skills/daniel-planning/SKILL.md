@@ -24,9 +24,8 @@ update format below.
 1. **Find this session's identity.** The id is `echo $CLAUDE_CODE_SESSION_ID`.
    The name is in the first line of `ListAgents`: "This session is <name>".
 2. **Spawn the planner once.** Agent tool, `subagent_type: "general-purpose"`,
-   `model: "sonnet"`, with the planner prompt below. A `fork` ignores `model`,
-   so use `general-purpose`. Fill every placeholder; `<TASKS>` comes from the
-   input and the conversation, or is `none`.
+   `model: "sonnet"`, with the planner prompt below. Fill every placeholder;
+   `<TASKS>` comes from the input and the conversation, or is `none`.
 3. **Record the planner's agent id.** Done when you can name it. `ListAgents`
    finds it again after compaction.
 4. **Relay the URL** from the planner's first reply to the user, once.
