@@ -11,6 +11,8 @@ Input: the claims to prove (pasted text, a Linear ticket, or a feature descripti
 - `<slug>-shots/shots.md`, the manifest
 - `flow/`, the kit that a rerun of the same flow starts from
 
+Only the explained MP4 goes on an MR or a Linear ticket. The crops and `shots.md` stay local, for the proof check and the report, unless Daniel asks for images.
+
 Run /daniel-proof in a `general-purpose` agent with a full brief, so it can start the claim agents of step 3.
 
 Each step below runs one of the three skills. Read that skill and follow it, with the changes listed here.

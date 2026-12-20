@@ -9,6 +9,9 @@ Input: a merge request (URL or `!<iid>`) and one or more local image files.
 From an MR URL `https://gitlab.com/<group>/<project>/-/merge_requests/<iid>`,
 take `<group>/<project>` as the project path and `<iid>` as the MR number.
 
+Add images only when the user asks for them. `/daniel-mr` posts only the
+proof MP4, with steps 2 to 5.
+
 ## Steps
 
 1. **Look at every image.** Open each file with the Read tool before you
