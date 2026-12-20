@@ -22,6 +22,8 @@ HOLD_SECONDS = 6
 READ_WPM = 350
 LEAD_SECONDS = 1.5
 MIN_HOLD_SECONDS = 2.5
+KEEP_SECONDS = 0.3
+MIN_FREEZE_SECONDS = 0.5
 CLEARANCE_LINES = 3
 DIM = "color=black@0.45:t=fill"
 HIGHLIGHT = "0xFFB300"
@@ -365,8 +367,8 @@ def main():
     command = commands.add_parser("trim", help="cut each still stretch down to its first --keep seconds")
     command.add_argument("video")
     command.add_argument("out")
-    command.add_argument("--keep", type=float, default=1.0)
-    command.add_argument("--min-freeze", type=float, default=1.5)
+    command.add_argument("--keep", type=float, default=KEEP_SECONDS)
+    command.add_argument("--min-freeze", type=float, default=MIN_FREEZE_SECONDS)
     command.add_argument("--noise", type=float, default=0.003)
     command.set_defaults(handler=trim)
 

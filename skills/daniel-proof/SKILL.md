@@ -89,8 +89,8 @@ Done when every shot has a legible PNG and a `shots.md` entry.
 
 Run /daniel-video-annotate on each recording, with the reading speed or hold from step 1 and the shot list as the source. Skip its step 0.
 
-- Pause at least once per shot, on its must-see value, and box that value.
-- Start each caption with the shot id, and name the exact values the frame shows. A contradicting shot's caption states what the UI shows and never calls it proof.
+- Pause once per shot, on its must-see value, and box that value. Add no pause that announces an action.
+- Start each caption with the shot id, then the exact values the frame shows, in about 8 words. A contradicting shot's caption states what the UI shows and never calls it proof.
 
 Done when its step 6 check passes for every pause.
 
