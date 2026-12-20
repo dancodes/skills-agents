@@ -18,6 +18,12 @@ FONT_CANDIDATES = [
     "/usr/share/fonts/dejavu/DejaVuSans.ttf",
     "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
 ]
+BOLD_FONT_CANDIDATES = [
+    "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf",
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
+]
 HOLD_SECONDS = 6
 READ_WPM = 350
 LEAD_SECONDS = 1.5
@@ -27,6 +33,9 @@ MIN_FREEZE_SECONDS = 0.5
 CLEARANCE_LINES = 3
 DIM = "color=black@0.45:t=fill"
 HIGHLIGHT = "0xFFB300"
+MAIN_COLOR = "0xC62828"
+BOTH_COLOR = "0x2E7D32"
+SAME_SSIM = 0.95
 ENCODE = ["-an", "-c:v", "libx264", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
 
 
@@ -42,6 +51,33 @@ class Pause(NamedTuple):
     box: Optional[tuple]
     caption: str
     hold: float
+
+
+class Strip(NamedTuple):
+    font_size: int
+    spacing: int
+    padding: int
+    lines: list
+    height: int
+
+
+class Panel(NamedTuple):
+    width: int
+    height: int
+    bar: int
+    strip: Strip
+    font: str
+    bold: str
+
+
+class Side(NamedTuple):
+    path: str
+    video: Video
+    recording_top: int
+    recording_height: int
+    spec: list
+    pauses: list
+    spans: list
 
 
 def fail(message):
@@ -83,11 +119,17 @@ def probe(path):
     return Video(stream["width"], stream["height"], fps, float(data["format"]["duration"]))
 
 
-def find_font(override):
-    for candidate in [override] if override else FONT_CANDIDATES:
+def find_font(override, candidates=FONT_CANDIDATES):
+    for candidate in [override] if override else candidates:
         if Path(candidate).is_file():
             return candidate.replace(":", "\\:")
     fail("no font file found, pass --font /path/to/font.ttf")
+
+
+def find_bold_font(override):
+    if override or not any(Path(candidate).is_file() for candidate in BOLD_FONT_CANDIDATES):
+        return find_font(override)
+    return find_font(None, BOLD_FONT_CANDIDATES)
 
 
 def resolved(path):
@@ -242,6 +284,23 @@ def balanced_wrap(caption, limit):
     return lines
 
 
+def font_size_for(width):
+    return max(16, round(width / 53))
+
+
+def caption_strip(captions, width, font_size, wrap, clearance):
+    spacing, padding = font_size // 3, font_size * 5 // 6
+    limit = wrap or int((width - 2 * font_size) / (font_size * 0.55))
+    lines = [balanced_wrap(caption, limit) for caption in captions]
+    rows = max(len(wrapped) for wrapped in lines)
+    height = rows * font_size + (rows - 1) * spacing + 2 * padding + round(clearance * (font_size + spacing))
+    return Strip(font_size, spacing, padding, lines, height + height % 2)
+
+
+def hold_frames(hold, fps):
+    return (round(hold * 1_000_000) * fps + 500_000) // 1_000_000
+
+
 def highlight_filters(box, video, recording_top):
     if box is None:
         return []
@@ -273,18 +332,13 @@ def annotate(args):
     video = probe(args.video)
     pauses = load_pauses(args.spec, video)
     font = find_font(args.font)
-    font_size = max(16, round(video.width / 53))
-    spacing, padding = font_size // 3, font_size * 5 // 6
-    limit = args.wrap or int((video.width - 2 * font_size) / (font_size * 0.55))
-    wrapped = [balanced_wrap(pause.caption, limit) for pause in pauses]
-    rows = max(len(lines) for lines in wrapped)
-    clearance = round(args.clearance * (font_size + spacing)) if args.position == "bottom" else 0
-    strip = rows * font_size + (rows - 1) * spacing + 2 * padding + clearance
-    strip += strip % 2
-    recording_top = strip if args.position == "top" else 0
-    caption_top = padding if args.position == "top" else video.height + padding
+    strip = caption_strip([pause.caption for pause in pauses], video.width, font_size_for(video.width),
+                          args.wrap, args.clearance if args.position == "bottom" else 0)
+    font_size, spacing, wrapped = strip.font_size, strip.spacing, strip.lines
+    recording_top = strip.height if args.position == "top" else 0
+    caption_top = strip.padding if args.position == "top" else video.height + strip.padding
     width = video.width + video.width % 2
-    height = video.height + strip
+    height = video.height + strip.height
     height += height % 2
 
     with tempfile.TemporaryDirectory() as work:
@@ -297,7 +351,7 @@ def annotate(args):
             segments.append(",".join([
                 f"trim=start_frame={pause.frame}:end_frame={pause.frame + 1}",
                 "setpts=PTS-STARTPTS",
-                f"tpad=stop_mode=clone:stop_duration={pause.hold}",
+                f"tpad=stop_mode=clone:stop={hold_frames(pause.hold, video.fps)}",
                 *highlight_filters(pause.box, video, recording_top),
                 f"drawtext=fontfile={font}:textfile=caption-{index}.txt:expansion=none:fontsize={font_size}"
                 f":fontcolor=white:x={font_size}:y={caption_top}:line_spacing={spacing}",
@@ -335,6 +389,194 @@ def check(args):
         added += hold + 1 / video.fps
 
 
+def hold_spans(pauses, fps):
+    spans, added = [], 0
+    for pause in pauses:
+        first = pause.frame + added
+        frames = hold_frames(pause.hold, fps)
+        spans.append((first, first + frames))
+        added += frames + 1
+    return spans
+
+
+def load_side(path, spec_path, args):
+    video = probe(path)
+    spec = read_spec(spec_path)
+    strip = caption_strip([str(entry.get("caption", "")).strip() for entry in spec], video.width,
+                          font_size_for(video.width), args.wrap, args.clearance if args.position == "bottom" else 0)
+    recording = Video(video.width, video.height - strip.height, video.fps, video.duration)
+    pauses = load_pauses(spec_path, recording)
+    spans = hold_spans(pauses, video.fps)
+    if spans[-1][1] >= round(video.duration * video.fps):
+        fail(f"{path} ends before its last pause; is it the explained video of {spec_path}?")
+    recording_top = strip.height if args.position == "top" else 0
+    return Side(path, video, recording_top, recording.height, spec, pauses, spans)
+
+
+def focus_area(entry, pause, side):
+    area = entry.get("crop") or pause.box
+    if area is None:
+        return 0, 0, side.video.width, side.recording_height
+    if len(area) != 4:
+        fail(f"crop {area} must be [x, y, width, height]")
+    return tuple(int(value) for value in area)
+
+
+def crop_area(focus, width, height, panel_width, panel_height):
+    x, y, w, h = focus
+    margin = width // 32
+    crop_width = min(width, max(panel_width // 2, w + 2 * margin))
+    zoom = min(2, panel_width / crop_width)
+    crop_height = min(height, max(int(panel_height / zoom), h + 2 * margin))
+    left = min(max(0, int(x + w / 2 - crop_width / 2)), width - crop_width)
+    top = min(max(0, int(y + h / 2 - crop_height / 2)), height - crop_height)
+    return left, top, crop_width - crop_width % 2, crop_height - crop_height % 2
+
+
+def held_frames(side, frames, folder, name):
+    select = "+".join(f"eq(n,{frame})" for frame in frames)
+    run(["ffmpeg", "-nostdin", "-hide_banner", "-y", "-i", side.path, "-vf",
+         f"select='{select}',crop={side.video.width}:{side.recording_height}:0:{side.recording_top}",
+         "-fps_mode", "vfr", str(folder / f"{name}-%03d.png")])
+    written = sorted(folder.glob(f"{name}-*.png"))
+    if len(written) != len(frames):
+        fail(f"asked for {len(frames)} frames of {side.path}, ffmpeg wrote {len(written)}")
+    return written
+
+
+def similarity(first, second, crop):
+    left, top, width, height = crop
+    cut = f"crop={width}:{height}:{left}:{top}"
+    log = run(["ffmpeg", "-nostdin", "-hide_banner", "-i", str(first), "-i", str(second),
+               "-lavfi", f"[0]{cut}[a];[1]{cut}[b];[a][b]ssim", "-f", "null", "-"]).stderr
+    match = re.search(r"All:([\d.]+)", log)
+    if not match:
+        fail("ffmpeg printed no SSIM")
+    return float(match.group(1))
+
+
+def header_filters(panel, color, title):
+    return [
+        f"pad=iw:ih+{panel.bar}:0:{panel.bar}:color={color}",
+        f"drawtext=fontfile={panel.bold}:text='{title}':fontsize={panel.strip.font_size * 5 // 4}"
+        f":fontcolor=white:x=(w-text_w)/2:y=({panel.bar}-text_h)/2",
+    ]
+
+
+def column_filters(side, frame, crop, panel, title, color, caption):
+    left, top, width, height = crop
+    strip = panel.strip
+    return ",".join([
+        f"trim=start_frame={frame}:end_frame={frame + 1}",
+        "setpts=PTS-STARTPTS",
+        "format=rgb24",
+        f"crop={width}:{height}:{left}:{top + side.recording_top}",
+        f"scale={panel.width}:{panel.height}:force_original_aspect_ratio=decrease",
+        f"pad={panel.width}:{panel.height}:(ow-iw)/2:(oh-ih)/2:black",
+        *header_filters(panel, color, title),
+        f"pad=iw:ih+{strip.height}:0:0:black",
+        f"drawtext=fontfile={panel.font}:textfile={caption}:expansion=none:fontsize={strip.font_size}"
+        f":fontcolor=white:x={strip.font_size}:y={panel.bar + panel.height + strip.padding}"
+        f":line_spacing={strip.spacing}",
+    ])
+
+
+def differing_pauses(main, this, middles, crops, chosen):
+    differing = []
+    with tempfile.TemporaryDirectory() as work:
+        main_frames, this_frames = (held_frames(side, frames, Path(work), name)
+                                    for side, frames, name in zip((main, this), middles, ("main", "this")))
+        for index, (main_pause, this_pause) in enumerate(zip(main.pauses, this.pauses)):
+            score = similarity(main_frames[index], this_frames[index], crops[index])
+            changed = main_pause.caption != this_pause.caption
+            different = index + 1 in chosen if chosen else changed or score < SAME_SSIM
+            if different:
+                differing.append(index)
+            print(f"pause {index + 1:2d}  ssim {score:.3f}  caption {'differs' if changed else 'same   '}"
+                  f"  -> {'side by side' if different else 'main and this branch'}")
+    return differing
+
+
+def combine_graph(main, this, pieces, middles, crops, panel):
+    pairs = sum(1 for kind, _, _ in pieces if kind == "pair")
+    graph = [f"[0:v]split={len(pieces)}" + "".join(f"[m{k}]" for k in range(len(pieces)))]
+    if pairs:
+        graph.append(f"[1:v]split={pairs}" + "".join(f"[t{k}]" for k in range(pairs)))
+    both = ",".join(header_filters(panel, BOTH_COLOR, "main and this branch"))
+    pair = 0
+    for k, (kind, first, last) in enumerate(pieces):
+        if kind == "both":
+            end = f":end_frame={last}" if last is not None else ""
+            graph.append(f"[m{k}]trim=start_frame={first}{end},setpts=PTS-STARTPTS,{both},format=yuv420p,setsar=1[c{k}]")
+            continue
+        index, held = first, last
+        left = column_filters(main, middles[0][index], crops[index], panel, "main branch", MAIN_COLOR,
+                              f"caption-{index}-main.txt")
+        right = column_filters(this, middles[1][index], crops[index], panel, "this branch", BOTH_COLOR,
+                               f"caption-{index}-this.txt")
+        graph += [
+            f"[m{k}]{left}[l{k}]",
+            f"[t{pair}]{right}[r{k}]",
+            f"[l{k}][r{k}]hstack=inputs=2,tpad=stop_mode=clone:stop={held - 1},format=yuv420p,setsar=1[c{k}]",
+        ]
+        pair += 1
+    graph.append("".join(f"[c{k}]" for k in range(len(pieces))) + f"concat=n={len(pieces)}:v=1:a=0[out]")
+    return ";".join(graph)
+
+
+def combine(args):
+    require_filters("drawtext", "ssim")
+    for path in (args.main, args.this):
+        refuse_overwrite(path, args.out)
+    main, this = load_side(args.main, args.main_spec, args), load_side(args.this, args.this_spec, args)
+    count = len(main.pauses)
+    if len(this.pauses) != count:
+        fail(f"the main spec has {count} pauses and this spec has {len(this.pauses)}; they must match")
+    if (main.video.width, main.recording_height, main.video.fps) != (this.video.width, this.recording_height, this.video.fps):
+        fail("the two videos must come from recordings of the same size and frame rate")
+    if args.differ and not all(1 <= number <= count for number in args.differ):
+        fail(f"--differ takes pause numbers from 1 to {count}")
+
+    fps, font_size = main.video.fps, font_size_for(main.video.width)
+    bar = font_size * 7 // 3
+    panel_width = main.video.width // 2
+    strip = caption_strip([pause.caption for pause in main.pauses + this.pauses], panel_width, font_size,
+                          None, args.clearance)
+    panel = Panel(panel_width, main.video.height - strip.height, bar + bar % 2, strip,
+                  find_font(args.font), find_bold_font(args.font))
+    if panel.height < 100:
+        fail("the captions are too long to fit under a half-width picture; shorten them")
+    crops = [crop_area(focus_area(entry, pause, main), main.video.width, main.recording_height, panel.width, panel.height)
+             for entry, pause in zip(main.spec, main.pauses)]
+    middles = [[(first + last) // 2 for first, last in side.spans] for side in (main, this)]
+    differing = differing_pauses(main, this, middles, crops, args.differ)
+
+    pieces, start, frames_out = [], 0, 0
+    with tempfile.TemporaryDirectory() as work:
+        for index in differing:
+            first, last = main.spans[index]
+            if first > start:
+                pieces.append(("both", start, first))
+                frames_out += first - start
+            Path(work, f"caption-{index}-main.txt").write_text("\n".join(strip.lines[index]))
+            Path(work, f"caption-{index}-this.txt").write_text("\n".join(strip.lines[count + index]))
+            hold = hold_for(f"{main.pauses[index].caption} {this.pauses[index].caption}", args.wpm, args.lead, args.min)
+            held = hold_frames(hold, fps)
+            pieces.append(("pair", index, held))
+            left, top, width, height = crops[index]
+            print(f"pause {index + 1:2d}  side by side from {frames_out / fps:.1f}s to {(frames_out + held) / fps:.1f}s,"
+                  f" hold {hold}s, crop {width}x{height} at {left},{top}")
+            frames_out += held
+            start = last + 1
+        pieces.append(("both", start, None))
+        run(["ffmpeg", "-nostdin", "-hide_banner", "-y", "-i", resolved(args.main), "-i", resolved(args.this),
+             "-filter_complex", combine_graph(main, this, pieces, middles, crops, panel),
+             "-map", "[out]", "-r", str(fps), *ENCODE, resolved(args.out)], cwd=work)
+
+    result = probe(args.out)
+    print(f"wrote {args.out}: {result.width}x{result.height}, {result.duration:.1f}s, {len(differing)} side by side")
+
+
 def selftest(args):
     require_filters("freezedetect", "drawtext")
     with tempfile.TemporaryDirectory() as work:
@@ -357,6 +599,23 @@ def selftest(args):
             heights[position] = after.height
             assert abs(after.duration - cut.duration - 2) < 0.3, "annotate did not add the 2s pause"
         assert before.height < heights["top"] < heights["bottom"], f"caption strip heights are wrong: {heights}"
+        this, combined = str(Path(work, "this.mp4")), str(Path(work, "combined.mp4"))
+        this_caption = "On this branch the self test pauses here too."
+        Path(work, "this.json").write_text(json.dumps([
+            {"at": 0.5, "box": [100, 100, 200, 60], "caption": this_caption, "hold": 2},
+        ]))
+        annotate(argparse.Namespace(video=trimmed, spec=str(Path(work, "this.json")), out=this,
+                                    font=args.font, wrap=None, position="bottom", clearance=CLEARANCE_LINES))
+        combine(argparse.Namespace(main=explained, main_spec=str(Path(work, "spec.json")), this=this,
+                                   this_spec=str(Path(work, "this.json")), out=combined, differ=None,
+                                   wpm=READ_WPM, lead=LEAD_SECONDS, min=MIN_HOLD_SECONDS, position="bottom",
+                                   wrap=None, clearance=CLEARANCE_LINES, font=args.font))
+        joined = probe(combined)
+        side_by_side = hold_for(f"{json.loads(Path(work, 'spec.json').read_text())[0]['caption']} {this_caption}",
+                                READ_WPM, LEAD_SECONDS, MIN_HOLD_SECONDS)
+        expected = after.duration - (hold_frames(2, after.fps) + 1) / after.fps + side_by_side
+        assert joined.height > after.height, "combine added no header"
+        assert abs(joined.duration - expected) < 0.2, f"combine made {joined.duration}s, expected {expected:.1f}s"
     print("selftest passed")
 
 
@@ -409,7 +668,23 @@ def main():
     command.add_argument("dir")
     command.set_defaults(handler=check)
 
-    command = commands.add_parser("selftest", help="trim and annotate a generated clip to prove ffmpeg works here")
+    command = commands.add_parser("combine", help="join the main branch and this branch explained videos, side by side where they differ")
+    command.add_argument("main")
+    command.add_argument("main_spec")
+    command.add_argument("this")
+    command.add_argument("this_spec")
+    command.add_argument("out")
+    command.add_argument("--differ", type=int, nargs="+")
+    command.add_argument("--wpm", type=float, default=READ_WPM)
+    command.add_argument("--lead", type=float, default=LEAD_SECONDS)
+    command.add_argument("--min", type=float, default=MIN_HOLD_SECONDS)
+    command.add_argument("--position", choices=["top", "bottom"], default="bottom")
+    command.add_argument("--wrap", type=int)
+    command.add_argument("--clearance", type=float, default=CLEARANCE_LINES)
+    command.add_argument("--font")
+    command.set_defaults(handler=combine)
+
+    command = commands.add_parser("selftest", help="trim, annotate and combine a generated clip to prove ffmpeg works here")
     command.add_argument("--font")
     command.set_defaults(handler=selftest)
 

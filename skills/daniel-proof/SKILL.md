@@ -7,11 +7,18 @@ description: Prove each claim of a feature on a local app session with one expla
 
 Input: the claims to prove (pasted text, a Linear ticket, or a feature description), and optionally the workspace root and the source session. Output, all in the `<dir>` that /daniel-video-record sets:
 - `<slug>-explained.mp4`, the video that /daniel-video-annotate writes
+- for a before and after, `<slug>-combined.mp4` in `${TMPDIR:-/tmp}/video-record/<slug>-combined/`
 - `<slug>-shots/<id>.png`, one sharp crop per shot, taken during the browser check
 - `<slug>-shots/shots.md`, the manifest
 - `flow/`, the kit that a rerun of the same flow starts from
 
 Only the explained MP4 goes on an MR or a Linear ticket. The crops and `shots.md` stay local, for the proof check and the report, unless Daniel asks for images.
+
+## Before and after
+
+By default a proof is a before and after. Record the same flow twice: on the target branch (before, such as `main`) and on this branch (after), each in its own jj workspace. Make a missing one with `"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills/daniel/new-workspace.sh" <slug>-before <target>`. The slugs are `<slug>-before` and `<slug>-after`. Make 3 videos: before, after, and the combined video of step 7 of /daniel-video-annotate.
+
+Skip the before side when it makes no sense, for example a new feature whose screens do not exist on the target branch. Then make only this branch's video, and say so in the report. Daniel can also ask for one side only.
 
 Run /daniel-proof in a `general-purpose` agent with a full brief, so it can start the claim agents of step 3.
 
@@ -25,10 +32,10 @@ When Daniel asks for a flow that was proved before, for example the same proof o
 
 In one message:
 - Settle the reading speed: step 0 of /daniel-video-annotate, the speed the user gave, else 350 wpm.
-- Start the dev server: /daniel-verify Setup step 1, `"$verify" start <workspace-root>`.
+- Start the dev server of each side: /daniel-verify Setup step 1, `"$verify" start <workspace-root>`.
 - Read the SKILL.md of /daniel-verify, /daniel-video-record and /daniel-video-annotate, and the profile's `verify.md` and `video.md`, all with parallel Read calls.
 
-Done when you have a reading speed or a fixed hold, and the server is up.
+Done when you have a reading speed or a fixed hold, and each side's server is up.
 
 ## 2. Write the shot list
 
@@ -47,7 +54,7 @@ Done when every claim has at least one shot and every shot names its must-see va
 
 ## 3. Check in the browser, and take the crops
 
-Run /daniel-verify: the rest of its Setup, then its "Checking a change" on the screens of every shot. Look at the source session read only: never edit values, delete records, or trigger dialogs on it. Change data only in a clone, made as step 2 of /daniel-video-record says.
+Run /daniel-verify: the rest of its Setup, then its "Checking a change" on the screens of every shot. Check the claims on this branch only. Look at the source session read only: never edit values, delete records, or trigger dialogs on it. Change data only in a clone, made as step 2 of /daniel-video-record says.
 
 When two or more claims sit on different page states, start one Sonnet agent per claim, all in one message. Brief each with its claim and shots, the port, `<dir>`, `<slug>`, the source session, and this step. Tell it: the dev server is running, do not stop it, do not run `set-target`, `$video try` or `$video record`. Each agent opens its own tab, makes its own clone when it changes data, and does this step for its shots. It writes `<dir>/findings-<claim>.md`: per shot, confirmed or contradicts with what the UI shows, the crop path, the requests that prove it, each target as a selector or `text=` target, and each measured timing. Claims on the same page state stay with one agent.
 
@@ -61,7 +68,7 @@ Done when every shot is confirmed or marked as a contradiction, and has a legibl
 
 ## 4. Record one take
 
-Run /daniel-video-record for one flow that passes every shot in id order. The dev server from step 3 is running: skip its step 1.1 and do not run `set-target`.
+Run /daniel-video-record for one flow that passes every shot in id order. For a before and after, record that flow once on each side, with the same steps where the screens match. The dev server from step 3 is running: skip its step 1.1 and do not run `set-target`.
 
 - Make the clones in step 2 of /daniel-video-record in one call: the probe and the take when the flow changes data, else one for both. Make a spare only after a miss.
 - Probe from the findings of step 3. Do not check the claims again. In your own tab, in the state in which the video clicks them, measure the screen coordinates and the wheel counts, and time what step 3 did not.
@@ -91,6 +98,7 @@ Run /daniel-video-annotate on each recording, with the reading speed or hold fro
 
 - Pause once per shot, on its must-see value, and box that value. Add no pause that announces an action.
 - Start each caption with the shot id, then the exact values the frame shows, in about 8 words. A contradicting shot's caption states what the UI shows and never calls it proof.
+- For a before and after, give both sides the same pauses in the same order. Then run its step 7 to make the combined video.
 
 Done when its step 6 check passes for every pause.
 
@@ -107,7 +115,7 @@ Done when a rerun can start from `flow/` alone.
 
 ## 8. Report
 
-Per video: the explained MP4 path, its size and duration. The shots folder and `shots.md`. The `flow/` folder. Per shot: the values the crop shows, and the request that proves it. Then the contradictions, the inferred captions, and the console errors and failed requests from the events log. Write "None" when a list is empty.
+Per video: the explained MP4 path, its size and duration. For a before and after, also the combined video and the pauses it shows side by side. When you skipped the before side, say why. The shots folder and `shots.md`. The `flow/` folder. Per shot: the values the crop shows, and the request that proves it. Then the contradictions, the inferred captions, and the console errors and failed requests from the events log. Write "None" when a list is empty.
 
 Stop the dev server as the Stop section of /daniel-verify says.
 

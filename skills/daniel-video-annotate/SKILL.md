@@ -5,7 +5,7 @@ description: Turn a screen recording into a short explained version by cutting t
 
 # /daniel-video-annotate
 
-Input: a video file, plus whatever says why each step is taken (a ticket, a merge request, the user's message). Output, beside the input: `<name>-trimmed.mp4` and `<name>-explained.mp4`. The input file is never changed.
+Input: a video file, plus whatever says why each step is taken (a ticket, a merge request, the user's message). Output, beside the input: `<name>-trimmed.mp4` and `<name>-explained.mp4`, and for a before and after pair also `<name>-combined.mp4` (step 7). The input file is never changed.
 
 The explained video plays the recording, and at each pause it holds one frame for the hold time, dims the screen around one boxed value, and shows a short caption in a black strip below or above the recording. The strip makes the video taller, so the recording is never covered.
 
@@ -103,9 +103,26 @@ A check <name>-explained.mp4 <work>/spec.json <work>/check
 
 It writes one frame from the middle of each pause. Read every one. The box must sit on the control, the caption must be whole and not cut at the right edge, and the frame must be the settled one you chose. Fix the spec and render again until every pause passes.
 
-## 7. Report
+## 7. Combine a before and after pair
 
-Give the path, the size and the duration of the explained video, then the captions in order, each with the value it boxes. Say which captions are inferred. When the video runs past about 60 s, say what fills the time: the pauses or the kept waits. Say that you checked one frame per pause and did not watch the playback.
+Do this step only for a before and after. Annotate both recordings first, with the same pauses in the same order: `<main>` from the target branch, such as `main`, and `<this>` from this branch.
+
+```
+A combine <main>-explained.mp4 <work>/spec-main.json <this>-explained.mp4 <work>/spec-this.json <name>-combined.mp4
+```
+
+The combined video plays the main branch video under a green "main and this branch" header: green means both branches show the same. Where the branches differ, it shows both at the same time: the main branch on the left under a red "main branch" header, this branch on the right under a green "this branch" header. Each half shows a crop around the pause's box, with its own caption below it. The pair holds 1.5 s plus both captions at the reading speed, and at least 2.5 s. The header strip makes the video taller, so it never covers the picture or the caption.
+
+A pause differs when its two captions differ, or when the SSIM of its two held pictures, inside the crop, is below 0.95. A measured number counts: `2.6 s (measured)` against `1.3 s (measured)` differs. The command prints each pause with its SSIM and its verdict, then the time range of each side by side. Read the verdicts. To choose the differing pauses yourself, pass `--differ 1 3 5`.
+
+- Pass the same `--position`, `--wrap`, `--clearance` and `--wpm` that you gave `annotate` and `holds`.
+- A pause with no box shows the whole screen at half width, and details get lost. Add `"crop": [x, y, width, height]` to its entry in the main spec, in source pixels, to show that area.
+
+Check one frame of each side by side: `A frames <name>-combined.mp4 <work>/combined <time> ...`, with a time inside each printed range. Both halves must show the boxed value, and both captions must be whole.
+
+## 8. Report
+
+Give the path, the size and the duration of the explained video, then the captions in order, each with the value it boxes. Say which captions are inferred. When the video runs past about 60 s, say what fills the time: the pauses or the kept waits. Say that you checked one frame per pause and did not watch the playback. For a combined video, also give its path, size and duration, and the pauses it shows side by side.
 
 ## Limits
 
@@ -130,7 +147,9 @@ Give the path, the size and the duration of the explained video, then the captio
 | The caption is cut at the right edge | The font is wider than the script assumes | Pass `--wrap 80`, or a lower number, to `annotate` |
 | The player's controls cover the caption | The space under the caption is shorter than the controls | Raise `--clearance` to 5, or pass `--position top` |
 | `pause N would sit at ..., past the end` | `check` was given the trimmed video | Give it the explained video |
-| Any other `ffmpeg failed` | Unknown | Run `A selftest`. It trims and annotates a generated clip, so a pass means ffmpeg works and the input or the spec is at fault |
+| `... ends before its last pause` | `combine` was given a trimmed video, or the spec of the other side | Give each explained video with its own spec |
+| A side by side shows the wrong area | The pause has no box, or the two sides used other `--position` or `--clearance` values | Add a `crop` to the main spec, and pass the values you gave `annotate` |
+| Any other `ffmpeg failed` | Unknown | Run `A selftest`. It trims, annotates and combines a generated clip, so a pass means ffmpeg works and the input or the spec is at fault |
 | `dvm get --help` fails with an scp error | `dvm get` passes every argument to scp | Run `dvm help` |
 
 macOS has no `timeout` command. A one-minute 720p video renders in a few seconds, so run the commands plainly.
