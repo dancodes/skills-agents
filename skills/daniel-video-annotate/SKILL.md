@@ -112,7 +112,7 @@ Give the path, the size and the duration of the explained video, then the captio
 - The output has no audio. Tell the user when the input had a voice track.
 - The frame rate is the input's average rate, rounded and held between 5 and 30 frames per second.
 - `trim` only cuts a picture that is fully still. A spinner, a progress bar, a blinking cursor or a clock keeps the picture moving, so those waits stay. A wait broken by one small change is kept as several 0.3 s pieces.
-- `trim` only cuts frames inside a still stretch, and it keeps the first frame of every change. A change smaller than the `--noise` tolerance (default 0.003), such as one small character, counts as still and can be cut. Step 2 is the check: every action must appear in the sheets. Lower `--noise` to 0.001 when one is missing.
+- `trim` only cuts frames inside a still stretch, and it keeps the first frame of every change. A change smaller than the `--noise` tolerance (default 0.0005), such as one small character, counts as still and can be cut. A higher tolerance, such as 0.003, can cut real actions, such as a focus move between grid cells or a cursor move. Step 2 is the check: every action must appear in the sheets. Lower `--noise` to 0.0002 when one is missing.
 
 ## Errors
 
@@ -122,7 +122,7 @@ Give the path, the size and the duration of the explained video, then the captio
 | `no font file found` | None of the known macOS or Linux font paths exist | Pass `--font /path/to/font.ttf` to `sheets`, `frames` and `annotate` |
 | `Unrecognized option 'fps_mode'` | ffmpeg is older than 5.1 | Upgrade ffmpeg |
 | `no still stretches found, nothing written` | The picture never stays still for 0.5 s | Use the original as `<trimmed>`, or lower `--min-freeze` |
-| The trimmed video still feels slow | Animated waits were kept, such as a spinner or a progress bar | Raise `--noise` to 0.01, then check in step 2 that every action still shows |
+| The trimmed video still feels slow | Animated waits were kept, such as a spinner or a progress bar | Read the step 2 sheets first. Raise `--noise` only a little, such as to 0.001, and trim again. Keep the new trim only when its step 2 sheets still show every action |
 | The explained video runs well past 60 s | Pauses that announce actions, or long captions | Keep only result pauses and cut each caption to the value to check |
 | The trimmed video jumps too fast to follow | 0.3 s per still screen is too short for this recording | Raise `--keep` to 1 and `--min-freeze` to 1.5 |
 | `pause N at Ts is past the end of the video` | The times came from the original and not from `<trimmed>` | Read the times again from `sheets` and `frames` of `<trimmed>` |

@@ -369,7 +369,7 @@ def main():
     command.add_argument("out")
     command.add_argument("--keep", type=float, default=KEEP_SECONDS)
     command.add_argument("--min-freeze", type=float, default=MIN_FREEZE_SECONDS)
-    command.add_argument("--noise", type=float, default=0.003)
+    command.add_argument("--noise", type=float, default=0.0005)
     command.set_defaults(handler=trim)
 
     command = commands.add_parser("sheets", help="write timestamped contact sheets, six frames each")
