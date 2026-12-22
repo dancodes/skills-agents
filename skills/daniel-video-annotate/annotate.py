@@ -36,6 +36,9 @@ HIGHLIGHT = "0xFFB300"
 MAIN_COLOR = "0xC62828"
 BOTH_COLOR = "0x2E7D32"
 SAME_SSIM = 0.95
+PAUSE_SECONDS = 2
+PAUSE_NOISE = 0.0001
+FLAT_TOLERANCE = 16
 ENCODE = ["-an", "-c:v", "libx264", "-crf", "20", "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
 
 
@@ -68,6 +71,16 @@ class Panel(NamedTuple):
     strip: Strip
     font: str
     bold: str
+
+
+class Stretch(NamedTuple):
+    first: int
+    last: int
+    factor: int
+
+    @property
+    def frames_out(self):
+        return math.ceil((self.last - self.first) / self.factor)
 
 
 class Side(NamedTuple):
@@ -577,6 +590,122 @@ def combine(args):
     print(f"wrote {args.out}: {result.width}x{result.height}, {result.duration:.1f}s, {len(differing)} side by side")
 
 
+def parse_stretches(texts, video):
+    total = round(video.duration * video.fps)
+    stretches = []
+    for text in texts:
+        match = re.fullmatch(r"(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)x(\d+)", text)
+        if not match:
+            fail(f"stretch {text} must look like 12.0-30.5x3: start, end and a whole factor")
+        first, last = (round(float(match.group(k)) * video.fps) for k in (1, 2))
+        factor = int(match.group(3))
+        if factor < 2:
+            fail(f"stretch {text} needs a factor of 2 or more")
+        if first >= last:
+            fail(f"stretch {text} must end after it starts")
+        if last > total:
+            fail(f"stretch {text} is outside the video ({video.duration:.2f}s)")
+        stretches.append(Stretch(first, last, factor))
+    stretches.sort()
+    for before, after in zip(stretches, stretches[1:]):
+        if after.first < before.last:
+            fail(f"two stretches overlap at {after.first / video.fps:.2f}s")
+    return stretches
+
+
+def refuse_pauses(path, video, stretches):
+    detect = f"fps={video.fps},freezedetect=n={PAUSE_NOISE}:d={PAUSE_SECONDS}"
+    log = run(["ffmpeg", "-nostdin", "-hide_banner", "-i", path, "-vf", detect, "-map", "0:v:0", "-f", "null", "-"]).stderr
+    starts = [float(value) for value in re.findall(r"freeze_start: ([\d.]+)", log)]
+    ends = [float(value) for value in re.findall(r"freeze_end: ([\d.]+)", log)]
+    ends += [video.duration] * (len(starts) - len(ends))
+    for start, end in zip(starts, ends):
+        for stretch in stretches:
+            if stretch.first < round(end * video.fps) and round(start * video.fps) < stretch.last:
+                fail(f"stretch {stretch.first / video.fps:.2f}-{stretch.last / video.fps:.2f} overlaps a pause:"
+                     f" the picture is still from {start:.2f}s to {end:.2f}s")
+
+
+def flat_rows(rows):
+    low, high = 255, 0
+    for count, row in enumerate(rows):
+        low, high = min(low, min(row)), max(high, max(row))
+        if high - low > FLAT_TOLERANCE:
+            return count
+    return len(rows)
+
+
+def inside(stretches):
+    return "+".join(f"between(n,{stretch.first},{stretch.last - 1})" for stretch in stretches)
+
+
+def label_place(path, video, stretches, width, height):
+    margin = font_size_for(video.width)
+    for x in (video.width - width - margin, margin):
+        command = ["ffmpeg", "-nostdin", "-v", "error", "-i", path, "-vf",
+                   f"fps={video.fps},select='{inside(stretches)}',format=gray,crop={width}:{video.height}:{x}:0",
+                   "-map", "0:v:0", "-fps_mode", "vfr", "-f", "rawvideo", "-"]
+        result = subprocess.run(command, capture_output=True)
+        if result.returncode != 0:
+            fail(f"ffmpeg failed:\n{result.stderr.decode()[-3000:]}")
+        top = bottom = video.height
+        for start in range(0, len(result.stdout), width * video.height):
+            rows = [result.stdout[start + y * width:start + (y + 1) * width] for y in range(video.height)]
+            top, bottom = min(top, flat_rows(rows)), min(bottom, flat_rows(rows[::-1]))
+        for offset, room in ((0, top), (video.height - bottom, bottom)):
+            if room >= height:
+                return x, offset + min(margin // 2, (room - height) // 2)
+    fail("no empty strip for the speed label at the top or bottom of the video; pass --label <x> <y>")
+
+
+def speed(args):
+    require_filters("drawtext", "freezedetect")
+    refuse_overwrite(args.video, args.out)
+    video = probe(args.video)
+    stretches = parse_stretches(args.stretches, video)
+    refuse_pauses(args.video, video, stretches)
+    font_size = font_size_for(video.width) * 3 // 2
+    height = font_size * 4 // 3
+    width = font_size * (1 + max(len(str(stretch.factor)) for stretch in stretches))
+    x, y = args.label or label_place(args.video, video, stretches, width, height)
+    if not (0 <= x <= video.width - width and 0 <= y <= video.height - height):
+        fail(f"the {width}x{height} label at {x},{y} is outside the {video.width}x{video.height} frame")
+
+    font = find_bold_font(args.font)
+    chain = [f"fps={video.fps}", f"drawbox=x={x}:y={y}:w={width}:h={height}:color={HIGHLIGHT}:t=fill:enable='{inside(stretches)}'"]
+    chain += [
+        f"drawtext=fontfile={font}:text='{stretch.factor}x':fontsize={font_size}:fontcolor=black"
+        f":x={x}+({width}-text_w)/2:y={y}+({height}-text_h)/2:enable='{inside([stretch])}'"
+        for stretch in stretches
+    ]
+    kept = "+".join(f"between(n,{stretch.first},{stretch.last - 1})*not(mod(n-{stretch.first},{stretch.factor}))"
+                    for stretch in stretches)
+    chain += [f"select='not({inside(stretches)})+{kept}'", f"setpts=N/({video.fps}*TB)"]
+    run(["ffmpeg", "-nostdin", "-hide_banner", "-y", "-i", args.video, "-vf", ",".join(chain), "-map", "0:v:0",
+         "-r", str(video.fps), *ENCODE, args.out])
+
+    saved = 0
+    for stretch in stretches:
+        start = stretch.first - saved
+        print(f"{stretch.factor}x  {stretch.first / video.fps:.2f}s-{stretch.last / video.fps:.2f}s"
+              f" -> {start / video.fps:.2f}s-{(start + stretch.frames_out) / video.fps:.2f}s")
+        saved += stretch.last - stretch.first - stretch.frames_out
+    result = probe(args.out)
+    expected = video.duration - saved / video.fps
+    if abs(result.duration - expected) > 1.5 / video.fps:
+        fail(f"{args.out} lasts {result.duration:.2f}s, expected {expected:.2f}s")
+    print(f"label {width}x{height} at {x},{y}")
+    print(f"wrote {args.out}: {result.width}x{result.height}, {video.duration:.2f}s -> {result.duration:.2f}s")
+
+
+def refuses(handler, args):
+    try:
+        handler(args)
+    except SystemExit:
+        return True
+    return False
+
+
 def selftest(args):
     require_filters("freezedetect", "drawtext")
     with tempfile.TemporaryDirectory() as work:
@@ -616,6 +745,16 @@ def selftest(args):
         expected = after.duration - (hold_frames(2, after.fps) + 1) / after.fps + side_by_side
         assert joined.height > after.height, "combine added no header"
         assert abs(joined.duration - expected) < 0.2, f"combine made {joined.duration}s, expected {expected:.1f}s"
+        fast = str(Path(work, "fast.mp4"))
+        for source, length in ((this, after.duration), (combined, joined.duration)):
+            first, last = length - 1.6, length - 0.4
+            options = {"video": source, "out": fast, "label": None, "font": args.font}
+            speed(argparse.Namespace(stretches=[f"{first:.2f}-{last:.2f}x3"], **options))
+            sped = probe(fast)
+            assert (sped.width, sped.height, sped.fps) == probe(source)[:3], "speed changed the format"
+            assert abs(length - sped.duration - 0.8) < 0.15, f"speed made {sped.duration}s of {length}s"
+            for bad in (f"1.0-{last:.2f}x3", f"{first:.2f}-{length + 1:.2f}x3", f"{first:.2f}-{last:.2f}x1"):
+                assert refuses(speed, argparse.Namespace(stretches=[bad], **options)), f"speed took {bad}"
     print("selftest passed")
 
 
@@ -684,7 +823,15 @@ def main():
     command.add_argument("--font")
     command.set_defaults(handler=combine)
 
-    command = commands.add_parser("selftest", help="trim, annotate and combine a generated clip to prove ffmpeg works here")
+    command = commands.add_parser("speed", help="play stretches of a finished video faster, under a label such as 3x")
+    command.add_argument("video")
+    command.add_argument("out")
+    command.add_argument("stretches", nargs="+", metavar="START-ENDxFACTOR")
+    command.add_argument("--label", type=int, nargs=2, metavar=("X", "Y"))
+    command.add_argument("--font")
+    command.set_defaults(handler=speed)
+
+    command = commands.add_parser("selftest", help="trim, annotate, combine and speed up a generated clip to prove ffmpeg works here")
     command.add_argument("--font")
     command.set_defaults(handler=selftest)
 

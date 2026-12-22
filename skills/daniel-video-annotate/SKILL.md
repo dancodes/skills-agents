@@ -1,11 +1,11 @@
 ---
 name: daniel-video-annotate
-description: Turn a screen recording into a short explained version by cutting the still waits, pausing on each result, boxing the value and captioning what to check. Use when the user invokes /daniel-video-annotate, or asks to annotate or explain a video.
+description: Turn a screen recording into a short explained version by cutting the still waits, speeding up routine input, pausing on each result, boxing the value and captioning what to check. Use when the user invokes /daniel-video-annotate, or asks to annotate or explain a video.
 ---
 
 # /daniel-video-annotate
 
-Input: a video file, plus whatever says why each step is taken (a ticket, a merge request, the user's message). Output, beside the input: `<name>-trimmed.mp4` and `<name>-explained.mp4`, and for a before and after pair also `<name>-combined.mp4` (step 7). The input file is never changed.
+Input: a video file, plus whatever says why each step is taken (a ticket, a merge request, the user's message). Output, beside the input: `<name>-trimmed.mp4` and `<name>-explained.mp4`, and for a before and after pair also `<name>-combined.mp4` (step 7). A video with sped-up stretches is a new file, `<finished>-fast.mp4` (step 8). The input file is never changed.
 
 The explained video plays the recording, and at each pause it holds one frame for the hold time, dims the screen around one boxed value, and shows a short caption in a black strip below or above the recording. The strip makes the video taller, so the recording is never covered.
 
@@ -120,9 +120,27 @@ A pause differs when its two captions differ, or when the SSIM of its two held p
 
 Check one frame of each side by side: `A frames <name>-combined.mp4 <work>/combined <time> ...`, with a time inside each printed range. Both halves must show the boxed value, and both captions must be whole.
 
-## 8. Report
+## 8. Speed up routine input
 
-Give the path, the size and the duration of the explained video, then the captions in order, each with the value it boxes. Say which captions are inferred. When the video runs past about 60 s, say what fills the time: the pauses or the kept waits. Say that you checked one frame per pause and did not watch the playback. For a combined video, also give its path, size and duration, and the pauses it shows side by side.
+Do this step last, on the finished video: the explained one, or the combined one for a before and after. It works on any finished MP4, and both halves of a side by side get the same factor. Skip it when the video has no long routine input.
+
+```
+A speed <finished>.mp4 <finished>-fast.mp4 24.0-48.0x3 [<start>-<end>x<factor> ...] [--label <x> <y>]
+```
+
+Times are seconds in `<finished>`, so read them from its own `sheets` and `frames`. The factor is a whole number, 2 or more. 3x is the usual one for form filling.
+
+- Speed up long routine input, such as filling in a form, where nothing the video proves happens.
+- Never speed up the moment that proves a claim, such as a value filling in by itself, a button turning on, or a click and its result. Play it at normal speed, with about 1 s before it.
+- A stretch may not overlap a pause. The command refuses one that touches a picture that stays still for 2 s or more. A pause with a shorter hold is not detected: keep the stretch off it yourself.
+
+A label such as `3x` shows for exactly as long as the stretch plays. It sits at the right end of the header, or else of the caption strip, where the picture is empty for the whole stretch. The command prints the old and new times of each stretch, and where the label is.
+
+Check each stretch: `A frames <finished>-fast.mp4 <work>/fast <time> ...`, with a time at its new start, middle and end, and one just before and just after. The label must be in the first three, cover nothing, and be gone in the other two.
+
+## 9. Report
+
+Give the path, the size and the duration of the explained video, then the captions in order, each with the value it boxes. Say which captions are inferred. When the video runs past about 60 s, say what fills the time: the pauses or the kept waits. Say that you checked one frame per pause and did not watch the playback. For a combined video, also give its path, size and duration, and the pauses it shows side by side. List the sped-up stretches: the factor, and the old and new times.
 
 ## Limits
 
@@ -149,7 +167,9 @@ Give the path, the size and the duration of the explained video, then the captio
 | `pause N would sit at ..., past the end` | `check` was given the trimmed video | Give it the explained video |
 | `... ends before its last pause` | `combine` was given a trimmed video, or the spec of the other side | Give each explained video with its own spec |
 | A side by side shows the wrong area | The pause has no box, or the two sides used other `--position` or `--clearance` values | Add a `crop` to the main spec, and pass the values you gave `annotate` |
-| Any other `ffmpeg failed` | Unknown | Run `A selftest`. It trims, annotates and combines a generated clip, so a pass means ffmpeg works and the input or the spec is at fault |
+| `stretch ... overlaps a pause` | The stretch touches a held frame, or a wait of 2 s or more | End the stretch before the printed still time, or start it after. Split it in two around a wait |
+| `no empty strip for the speed label` | The video has no header or caption strip with a free end | Pass `--label <x> <y>`, the label's top left corner, on an area the viewer does not need |
+| Any other `ffmpeg failed` | Unknown | Run `A selftest`. It trims, annotates, combines and speeds up a generated clip, so a pass means ffmpeg works and the input or the spec is at fault |
 | `dvm get --help` fails with an scp error | `dvm get` passes every argument to scp | Run `dvm help` |
 
 macOS has no `timeout` command. A one-minute 720p video renders in a few seconds, so run the commands plainly.

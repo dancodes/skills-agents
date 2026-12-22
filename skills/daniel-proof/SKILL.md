@@ -8,11 +8,12 @@ description: Prove each claim of a feature on a local app session with one expla
 Input: the claims to prove (pasted text, a Linear ticket, or a feature description), and optionally the workspace root and the source session. Output, all in the `<dir>` that /daniel-video-record sets:
 - `<slug>-explained.mp4`, the video that /daniel-video-annotate writes
 - for a before and after, `<slug>-combined.mp4` in `${TMPDIR:-/tmp}/video-record/<slug>-combined/`
+- when long form filling is sped up, `-fast.mp4` beside the explained or combined video it came from
 - `<slug>-shots/<id>.png`, one sharp crop per shot, taken during the browser check
 - `<slug>-shots/shots.md`, the manifest
 - `flow/`, the kit that a rerun of the same flow starts from
 
-Only the explained MP4 goes on an MR or a Linear ticket. The crops and `shots.md` stay local, for the proof check and the report, unless Daniel asks for images.
+Only the explained MP4 goes on an MR or a Linear ticket, as its `-fast.mp4` when there is one. The crops and `shots.md` stay local, for the proof check and the report, unless Daniel asks for images.
 
 ## Before and after
 
@@ -99,6 +100,7 @@ Run /daniel-video-annotate on each recording, with the reading speed or hold fro
 - Pause once per shot, on its must-see value, and box that value. Add no pause that announces an action.
 - Start each caption with the shot id, then the exact values the frame shows, in about 8 words. A contradicting shot's caption states what the UI shows and never calls it proof.
 - For a before and after, give both sides the same pauses in the same order. Then run its step 7 to make the combined video.
+- Speed up long form filling at 3x in the finished video, as its step 8 says.
 
 Done when its step 6 check passes for every pause.
 
@@ -115,7 +117,7 @@ Done when a rerun can start from `flow/` alone.
 
 ## 8. Report
 
-Per video: the explained MP4 path, its size and duration. For a before and after, also the combined video and the pauses it shows side by side. When you skipped the before side, say why. The shots folder and `shots.md`. The `flow/` folder. Per shot: the values the crop shows, and the request that proves it. Then the contradictions, the inferred captions, and the console errors and failed requests from the events log. Write "None" when a list is empty.
+Per video: the explained MP4 path, its size and duration. For a before and after, also the combined video and the pauses it shows side by side. The sped-up stretches, with the factor and the old and new times. When you skipped the before side, say why. The shots folder and `shots.md`. The `flow/` folder. Per shot: the values the crop shows, and the request that proves it. Then the contradictions, the inferred captions, and the console errors and failed requests from the events log. Write "None" when a list is empty.
 
 Stop the dev server as the Stop section of /daniel-verify says.
 
