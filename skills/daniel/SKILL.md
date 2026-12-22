@@ -208,8 +208,8 @@ The orchestrator must not explore files, attempt to do work itself, or "save tok
    nothing reads, error paths, and tests that pass for the wrong reason. Each
    finding needs a concrete failure scenario. Prove it with a failing test or
    a file:line trace, then fix it yourself and run the affected tests. Report
-   each finding as fixed or dismissed, with why, then the usual impl report
-   for the files you changed.
+   each finding with its failure scenario first, then as fixed or dismissed,
+   with why, then the usual impl report for the files you changed.
 
    With auto on, also tell the reviewer to mark each open finding (neither
    fixed nor dismissed) `high risk` or `low risk`, with its failure scenario.
