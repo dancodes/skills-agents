@@ -32,7 +32,11 @@ the code.
 3. **Tell Daniel what runs**: one line per bookmark with its commit count and
    diff stat.
 4. **Relay each report as it arrives**: the page URL, then the findings list
-   (severity, file:line, one line each), verbatim from the agent.
+   (severity, file:line, problem, impact, fix, one line each), verbatim from
+   the agent. In any summary, combined or shorter list, or question to Daniel,
+   keep each problem next to its fix. Never list a fix whose problem is not in
+   that same message. To shorten a list, leave whole findings to the page link,
+   never the problem half.
 
 ## Review agent brief
 
@@ -70,7 +74,11 @@ working copy and its bookmarks stay exactly as you found them.
    - missing tests, above all for the bugs you found.
 4. Trace every finding against the code at the tip before you keep it. Drop
    what you cannot trace. Each kept finding has a severity (High, Medium, Low,
-   Nit), a file:line, and the quoted lines.
+   Nit), a file:line, and the quoted lines, then states in this order:
+   - the problem: what the code does now, and where;
+   - the impact: what goes wrong or what it costs. If it is not a bug, say so;
+   - the fix.
+   Cleanups are findings too and follow the same order.
 
 Artifact:
 - Load the `daniel-artifact` skill for the style, then the `findings-report`
@@ -80,6 +88,6 @@ Artifact:
 - Page text in ASD-STE100 Simplified Technical English: short sentences, one
   idea each, active voice.
 
-Final reply: the artifact URL, then one line per finding: severity, file:line,
-what is wrong. Nothing else.
+Final reply: the artifact URL, then one line per finding, cleanups included:
+severity, file:line, what is wrong, its impact, then the fix last. Nothing else.
 ```
