@@ -255,6 +255,39 @@ def push_delete_denial(command, cwd):
 QUOTED = re.compile(r"'[^']*'|\"(?:[^\"\\]|\\.)*\"")
 
 
+RECURSIVE_RM_MESSAGE = (
+    "Recursive rm on a path with a variable, command substitution or glob is "
+    "forbidden: an empty or wrong value deletes the wrong folder. Write the "
+    "full literal path, in its own command, or skip the delete and write to a "
+    "new folder name."
+)
+HEREDOC_BODY = re.compile(r"(?<!<)<<-?\s*(['\"]?)(\w+)\1([^\n]*)\n.*?^\s*\2\s*$", re.S | re.M)
+SHELL_TEXT = re.compile(r"\\(.)|(?<![^\s;&|(])#[^\n]*|" + QUOTED.pattern, re.S)
+RM = re.compile(
+    r"(?:^|[;&|\n(){`])\s*(?:(?:do|then|else|elif|if|while|until|!|\{|sudo|command|exec|env"
+    r"|time|nohup|xargs|\w+=\S*|-\S+)\s+)*(?:/\S*/)?rm(?=\s)([^;&|\n()]*)"
+)
+
+
+def mask_shell_text(match):
+    text = match.group()
+    if text[0] == "\\":
+        return " " if text[1] == "\n" else text[1] if text[1].isalnum() else "_"
+    if text[0] == "#":
+        return ""
+    return "$" if text[0] == '"' and re.search(r"(?<!\\)[$`]", text) else "_"
+
+
+def recursive_rm_denial(command):
+    masked = SHELL_TEXT.sub(mask_shell_text, HEREDOC_BODY.sub(r"\3", command))
+    for arguments in RM.findall(masked):
+        words = re.sub(r"\d*>+\s*\S+", " ", arguments).split()
+        recursive = any(re.match(r"--r|-[a-zA-Z]*[rR]", word) for word in words)
+        if recursive and any(re.search(r"[$`*?\[]", word) for word in words):
+            return RECURSIVE_RM_MESSAGE
+    return None
+
+
 def global_denial(command, extra):
     if SQUASH_WITHOUT_MESSAGE.search(command):
         return SQUASH_MESSAGE
@@ -265,7 +298,7 @@ def global_denial(command, extra):
     for pattern, message in extra:
         if re.search(pattern, unquoted):
             return message
-    return None
+    return recursive_rm_denial(command)
 
 
 def main():
@@ -402,6 +435,24 @@ def test():
     assert denial("jj b d feat; jj git push").startswith(PUSH_DELETE_MESSAGE)
     assert denial("jj git push --deleted", scope="daniel") is None
     assert denial("rg -n 'git push --delete' src") is None
+    for command in (
+        "SP=/tmp/x; for s in a b; do mkdir $s; rm -rf $SP/$s/check; done",
+        "rm -r $d", "rm -R $d", "rm -fr $d", "rm --recursive $d", "rm -r -f $d", "rm $d -rf",
+        'rm -rf "$d"', 'rm -rf "${d:?}/x"', "rm -rf /x/$(pwd)", "rm -rf `pwd`", "rm -rf /x/*",
+        "rm -rf /x/a?", "rm -rf /x/[ab]", "rm -rf /x/a $d", "rm -rf \\\n  $d",
+        "cd /x && rm -rf $d", "false || rm -rf $d", "ls | rm -rf $d", "ls\nrm -rf $d",
+        "if true; then rm -rf $d; fi", "sudo rm -rf $d", "/bin/rm -rf $d", "\\rm -rf $d",
+        "(rm -rf $d)", "cat > a <<EOF\nhi\nEOF\nrm -rf $d", "echo hi # don't\nrm -rf $d",
+    ):
+        assert denial(command, scope="global") == RECURSIVE_RM_MESSAGE, command
+    for command in (
+        "rm -rf /x/a", "rm -rf '/x/a b' \"/x/c d\"", "rm -rf /x/a && echo $d", "rm -rf /x/a; ls *",
+        "rm -rf /x/a > $log 2>&1", "rm $f", "rm -f $f /x/*", "rm -f /x/a-r/$f", "rm -rf '/x/$d'",
+        'jj commit -m "guards: deny rm -rf $d"', "jj commit -m 'x; rm -rf $d'",
+        "cat > a <<'EOF'\nrm -rf $d\nEOF", "grep -rn 'rm -rf $d' src", "echo hi # rm -rf $d",
+        "git rm -r $d", "docker run --rm -r $d",
+    ):
+        assert denial(command, scope="global") is None, command
     test_push_dry_run()
     print("ok")
 
