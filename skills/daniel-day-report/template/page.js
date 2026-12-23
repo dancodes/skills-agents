@@ -99,7 +99,7 @@ $("v-waste").addEventListener("click", e => {
 });
 
 const PHN = { build: "build", plan: "plan, questions", proof: "proof video", wait: "stopped for you", ci: "CI, main moved", rework: "rework, off-scope", admin: "ship, MR, uploads" };
-$("phLegend").innerHTML = Object.entries(PHN).map(([k, v]) => `<span><i class="lg seg-${k}"></i>${v}</span>`).join("") + `<span style="color:var(--faint)">phase times are approximate, from the transcripts</span>`;
+$("phLegend").innerHTML = Object.entries(PHN).map(([k, v]) => `<span><i class="lg seg-${k}"></i>${v}</span>`).join("") + `<span style="color:var(--muted)">phase times are approximate, from the transcripts</span>`;
 const CARDS = S.filter(s => !s.short && s.phases && s.phases.length);
 $("taskCards").innerHTML = CARDS.map(p => {
   const segs = p.phases.filter(s => s.minutes > 0), tot = segs.reduce((a, s) => a + s.minutes, 0), by = {};
@@ -139,7 +139,7 @@ $("openCount").textContent = R.open.length + " items";
 }
 const meas = document.createElement("canvas").getContext("2d");
 function fitStrips() {
-  meas.font = "10.5px Geist, sans-serif";
+  meas.font = "11px Inter, sans-serif";
   document.querySelectorAll(".strip > div").forEach(d => {
     const w = d.clientWidth - 10; if (w <= 0) return;
     d.textContent = meas.measureText(d.dataset.full).width <= w ? d.dataset.full : meas.measureText(d.dataset.min).width <= w ? d.dataset.min : "";

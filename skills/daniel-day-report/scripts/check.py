@@ -20,7 +20,7 @@ const __ce = console.error; console.error = (...a) => { __errs.push(a.join(" "))
 POST = """<script>
 setTimeout(() => {
   const out = { mode: "%MODE%", width: innerWidth, views: {} };
-  if ("%MODE%" === "dark") document.querySelector('[data-mode="dark"]').click();
+  document.querySelector('button[data-mode="%MODE%"]').click();
   for (const v of %VIEWS%) {
     document.querySelector(`[data-view="${v}"]`).click();
     window.dispatchEvent(new Event("resize"));
@@ -35,7 +35,7 @@ setTimeout(() => {
 </script>
 """
 
-DARK = """<script>document.querySelector('[data-mode="dark"]').click();</script>
+SET_MODE = """<script>document.querySelector('button[data-mode="%MODE%"]').click();</script>
 """
 
 
@@ -63,7 +63,7 @@ def main():
     shots = os.path.join(page_dir, "shots")
     os.makedirs(shots, exist_ok=True)
     problems = []
-    for mode in ("light", "dark"):
+    for mode in ("dark", "light"):
         post = POST.replace("%MODE%", mode).replace("%VIEWS%", json.dumps(VIEWS)).replace("%FILL%", json.dumps(MUST_FILL))
         probe = os.path.join(page_dir, f"check-{mode}.html")
         open(probe, "w").write(PRE + page + post)
@@ -84,10 +84,10 @@ def main():
                 if r["pageOverflow"]:
                     problems.append(f"{mode} {width}px {v}: page scrolls sideways")
         shot = os.path.join(page_dir, f"shot-{mode}.html")
-        open(shot, "w").write(page + (DARK if mode == "dark" else ""))
-        for v in VIEWS if mode == "light" else ["day", "waste"]:
+        open(shot, "w").write(page + SET_MODE.replace("%MODE%", mode))
+        for v in VIEWS if mode == "dark" else ["day", "waste"]:
             run_chrome(chrome, ["--window-size=1280,900", f"--screenshot={shots}/{mode}-{v}.png", f"file://{shot}#{v}"])
-        if mode == "light":
+        if mode == "dark":
             run_chrome(chrome, ["--window-size=390,900", f"--screenshot={shots}/phone-day.png", f"file://{shot}#day"])
         os.remove(probe)
         os.remove(shot)

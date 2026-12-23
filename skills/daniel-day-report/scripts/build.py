@@ -203,10 +203,12 @@ def assemble(report, out):
     base_path = os.path.join(os.path.dirname(SKILL_DIR), "daniel-artifact", "base.html")
     base = open(base_path).read()
     head, rest = base.split("/* page */\n</style>")
-    script = rest[rest.index("<script>") + 8: rest.rindex("</script>")]
+    script = rest[rest.index("<script>") + 8: rest.index("</script>")]
     chips = report["tasks_order"] + THEMES
     script = script.replace("const CHIP_ORDER = [];", "const CHIP_ORDER = " + json.dumps(chips) + ";")
-    head = head.replace("<title>PAGE TITLE</title>", f"<meta charset=\"utf-8\">\n<title>{html.escape(report['meta']['title'])}</title>")
+    head = head.replace("<title>PAGE TITLE</title>", f"<title>{html.escape(report['meta']['title'])}</title>")
+    search = f"Daniel's day report for {report['meta']['date']}: sessions, waits, tasks, open work and ranked fixes."
+    head = re.sub(r'(<meta name="claude:search" content=")[^"]*', lambda m: m[1] + html.escape(search), head)
     tpl = lambda name: open(os.path.join(SKILL_DIR, "template", name)).read()
     body = tpl("body.html").replace("{{H1}}", html.escape(report["meta"]["h1"])).replace("{{SUB}}", html.escape(report["meta"]["sub"]))
     data = ("const REPORT = " + json.dumps(report, ensure_ascii=False) + ";\n").replace("</", "<\\/")

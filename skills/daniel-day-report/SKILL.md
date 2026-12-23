@@ -70,9 +70,9 @@ headless Chrome path. No profile: stop and ask Daniel for one.
    ```bash
    python3 -B <SKILL>/scripts/check.py <date>
    ```
-   It loads the page in headless Chrome, light and dark, at 1280 and 390 px.
+   It loads the page in headless Chrome, dark and light, at 1280 and 390 px.
    It fails on JS errors, empty panels and sideways scroll, and saves
-   screenshots in `page/shots/`. Read `light-day.png`, `light-tasks.png` and
+   screenshots in `page/shots/`. Read `dark-day.png`, `dark-tasks.png` and
    `phone-day.png`. Fix the cause in the data or the template, build and
    check again. Do not publish a FAIL.
 
