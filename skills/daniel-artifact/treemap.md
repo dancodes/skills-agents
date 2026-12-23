@@ -19,8 +19,9 @@ Every treemap page has two tabs over one data tree:
   - **Color**: the first entry colors by group, the others by a rule you
     give, each with its own legend.
 
-  Click a group's title bar or a closed block to zoom in. Click a crumb or
-  press Esc to zoom out. Hover a tile or block for its path, counts, doc and
+  Click a group's title bar or a closed block to zoom in, or press Tab and
+  Enter. Click a crumb or press Esc to zoom out. Esc works while the focus
+  is in the map. Hover a tile or block for its path, counts, doc and
   tags.
 - **List.** The same tree as expandable rows (`tree.js`), through
   `treemapTypes`.
@@ -45,7 +46,7 @@ Top to bottom, nothing else:
 1. **Header** from `base.html`. Title: `<Ticket or scope> <Noun>`, two to
    four words. The mono sub line has the branch or path, the change id in
    `<b>`, and the totals (count them in the script). Right of the title: the
-   Light / Dark and Name style switches. Below, on their own full-width row:
+   Dark / Light and Name style switches. Below, on their own row:
    the tabs `Map` / `List` (`data-view="map"` / `data-view="list"`).
 2. **Rules strip** (`.rules`, four cells), only in the Map view: the four
    numbers a reader asks first. For a change: new source, tests, renames
@@ -56,11 +57,10 @@ Top to bottom, nothing else:
    `Open one level` / `Open all` / `Collapse` buttons, then
    `<div class="pane-b" id="tree">`.
 
-## Script order
+## Script
 
-Paste these in this order in one `<script>`: base.html's script, then the
-data, then `treemap.js`, then `const TYPES = treemapTypes(...)`, then
-`tree.js`, then the glue. Put every group key in `CHIP_ORDER`, top-level
+Write `<!-- use: treemap -->`; it brings `tree` with it. The page script holds
+the data, then `const TYPES = treemapTypes(...)`, then the glue. Put every group key in `CHIP_ORDER`, top-level
 groups first, so a group keeps its color on the map, in the legend and in
 the list.
 
@@ -94,10 +94,12 @@ or `crit` from the `.fl` styles. Put your own measures on the leaf, such as
   the leaf count.
 - `leafTip(leaf)`: extra HTML lines for the tip.
 - `height`: CSS height of the stage. Default
-  `max(460px, calc(100vh - 292px))`.
+  `max(420px, calc(100vh - 380px))`.
 
 It returns `{ render, zoom, root }`. The map lays itself out again when the
 stage changes size, so it draws on its own when its tab opens.
+
+The other global is `treemapTypes`.
 
 ## treemapTypes(root, leafRow, countLabel)
 

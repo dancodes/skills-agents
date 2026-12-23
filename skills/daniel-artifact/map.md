@@ -26,8 +26,8 @@ tokens, light and dark.
    it the path draws on blank ground. Download the box from an Overpass
    server and convert it (commands below). A suburban 11 × 12 km box was
    6,154 ways: 4.7 MB raw, 640 KB converted.
-2. **Build the page** from `base.html`. Add the Leaflet script tag after the
-   body, then paste `map.js` into the page script after base.html's script.
+2. **Build the page** from `base.html`. Write `<!-- use: map -->`; it
+   adds `map.js` and the Leaflet script tag.
    Give the map element a height: `#map { height: min(62vh, 620px); min-height: 340px; }`.
 3. **Call it.**
    ```js
@@ -44,7 +44,7 @@ tokens, light and dark.
    status token name: `ok`, `warn`, `crit` or `accent`. `m.follow(true)`
    keeps the head and the places in view after each update. Dragging the map
    turns following off and calls `onFollow(false)`. `m.fit()` shows
-   everything. `meters(a, b)`, `pathLength(points)` and `fmtDist(m)` cover
+   everything, and `m.map` is the Leaflet map. `meters(a, b)`, `pathLength(points)` and `fmtDist(m)` cover
    distances.
 4. **Layout.** Put a rules strip above the map for the numbers the reader
    wants first, such as distance left, count left, last update and distance
@@ -53,7 +53,8 @@ tokens, light and dark.
    in the map pane header.
 5. **Check once** in Chrome at 1280 × 760. After a navigate, the first
    screenshot usually shows the claude.ai loading spinner, so take a second
-   screenshot before you judge the page.
+   screenshot before you judge the page. Look at dark and light: the streets
+   take new colors when the theme changes.
 
 ## Street data
 

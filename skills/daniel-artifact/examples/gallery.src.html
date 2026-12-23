@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<title>Page resources</title>
+<meta name="claude:search" content="Gallery of the icons, diagrams, components, mock-ups and patterns that a page can use, each with the call that makes it.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>try { if (localStorage.getItem("daniel-artifact-mode") === "light") document.documentElement.setAttribute("data-mode", "light"); } catch (e) {}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&family=JetBrains+Mono:wght@400..600&display=swap">
+<style>
+:root {
+  --bg: #08090a;
+  --panel: #0f1011;
+  --surface: #191a1b;
+  --ink: #f7f8f8;
+  --muted: #8a8f98;
+  --faint: #62666d;
+  --line: #23252a;
+  --line-strong: #3e3e44;
+  --accent: #828fff;
+  --accent-soft: rgba(94, 106, 210, 0.2);
+  --crit: #eb5757;
+  --crit-soft: rgba(235, 87, 87, 0.14);
+  --warn: #f0bf00;
+  --warn-soft: rgba(240, 191, 0, 0.13);
+  --ok: #27a644;
+  --ok-soft: rgba(39, 166, 68, 0.14);
+  --radius: 8px;
+  --radius-sm: 4px;
+  --sans: "Inter", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03), inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.6), 0 7px 24px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+:root[data-mode="light"] {
+  --bg: #ffffff;
+  --panel: #f9f9fa;
+  --surface: #f1f2f4;
+  --ink: #08090a;
+  --muted: #5c6069;
+  --faint: #7d828b;
+  --line: #e4e5e9;
+  --line-strong: #c6c8ce;
+  --accent: #4f5bc4;
+  --accent-soft: rgba(94, 106, 210, 0.12);
+  --crit: #b93030;
+  --crit-soft: rgba(235, 87, 87, 0.1);
+  --warn: #7d5b00;
+  --warn-soft: rgba(240, 191, 0, 0.15);
+  --ok: #1a7032;
+  --ok-soft: rgba(39, 166, 68, 0.1);
+  --shadow: 0 0 0 1px rgba(8, 9, 10, 0.06), 0 1px 1px rgba(8, 9, 10, 0.04), 0 4px 24px rgba(8, 9, 10, 0.08);
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 13px/20px var(--sans); font-feature-settings: "cv01", "ss03"; letter-spacing: -0.006em; -webkit-font-smoothing: antialiased; }
+:where(button) { font: inherit; letter-spacing: inherit; color: inherit; }
+:where(a) { color: inherit; text-decoration-color: var(--faint); text-underline-offset: 3px; }
+:where(a:hover) { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:where(code:not([class*="-"])) { font-family: var(--mono); font-size: 0.92em; letter-spacing: 0; color: var(--ink); overflow-wrap: anywhere; }
+:where(h1, h2, h3, h4) { text-wrap: balance; }
+
+.app { max-width: 1480px; margin: 0 auto; padding-bottom: 40px;
+  padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; padding-block: 20px 14px; border-bottom: 1px solid var(--line); }
+.ttl { display: grid; gap: 4px; min-width: 0; }
+.top h1 { margin: 0; font-size: 22px; line-height: 28px; font-weight: 590; letter-spacing: -0.012em; }
+.sub { font-family: var(--mono); font-size: 12px; line-height: 18px; letter-spacing: 0; color: var(--muted); overflow-wrap: anywhere; }
+.sub b { color: var(--ink); font-weight: 500; }
+.right { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; align-self: flex-start; gap: 8px 16px; margin-left: auto; }
+.sib { font-size: 12px; color: var(--muted); text-decoration: none; }
+.sib:hover { color: var(--ink); }
+.seg { display: inline-flex; gap: 6px; }
+.seg button, .btn { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 28px; padding: 0 11px; border: 1px solid var(--line); border-radius: 99px; background: var(--panel); color: var(--muted); font-size: 12px; font-weight: 510; line-height: 1; letter-spacing: 0; white-space: nowrap; cursor: pointer; transition: color 0.15s, background-color 0.15s, border-color 0.15s; }
+.seg button:hover, .btn:hover { color: var(--ink); border-color: var(--line-strong); }
+.seg button[aria-checked="true"], .seg button[aria-selected="true"], .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
+.right .seg { gap: 4px; }
+.right .seg button { height: 24px; padding: 0 9px; font-size: 11.5px; }
+nav.seg { display: flex; width: 100%; }
+nav.seg button { height: 30px; padding: 0 14px; font-size: 13px; }
+.btn { color: var(--ink); }
+.btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.btn.primary:hover { opacity: 0.88; }
+.btn:disabled { opacity: 0.45; cursor: default; }
+
+.view { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding-block: 16px; align-content: start; }
+.prose { max-width: 640px; display: grid; gap: 12px; font-size: 14px; line-height: 23px; }
+.prose > * { margin: 0; }
+.prose h2 { margin-top: 20px; font-size: 18px; line-height: 26px; font-weight: 590; letter-spacing: -0.012em; }
+.prose h3 { margin-top: 12px; font-size: 15px; line-height: 22px; font-weight: 590; }
+.prose h4 { margin-top: 6px; font-size: 13px; line-height: 20px; font-weight: 590; color: var(--muted); }
+.prose > :first-child { margin-top: 0; }
+.prose :is(p, ul, ol) { color: var(--muted); }
+.prose :is(b, strong) { color: var(--ink); font-weight: 510; }
+.prose :is(ul, ol) { padding-left: 20px; display: grid; gap: 6px; }
+.prose li::marker { color: var(--faint); }
+.prose blockquote { padding-left: 16px; border-left: 1px solid var(--line-strong); color: var(--muted); }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0; color: var(--muted); }
+hr.rule { border: 0; border-top: 1px solid var(--line); margin: 8px 0; width: 100%; }
+
+.fig { margin: 0; min-width: 0; }
+.fig-scroll { overflow-x: auto; }
+.cap, .fig figcaption { margin: 16px 0 0; max-width: 640px; font-size: 13px; line-height: 21px; color: var(--muted); }
+:is(.cap, .fig figcaption) b { color: var(--ink); font-weight: 510; }
+
+.pane, .card { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); min-width: 0; }
+.pane-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; min-height: 40px; padding: 6px 16px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.pane-h b { color: var(--ink); font-weight: 510; }
+.pane-h .btn, .pane-h .seg button { height: 24px; padding: 0 9px; font-size: 11.5px; }
+.pane-b { padding: 10px 8px 12px; overflow-x: auto; }
+.body { overflow-x: auto; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.span2 { grid-column: 1 / -1; }
+.kv { display: flex; flex-wrap: wrap; gap: 10px 28px; padding: 14px 16px; font-size: 12px; }
+.kv div { display: grid; }
+.kv i { font-style: normal; font-size: 12px; color: var(--muted); }
+.kv span { font-family: var(--mono); font-size: 13px; letter-spacing: 0; }
+.foot { padding: 10px 16px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); }
+
+:where(table:not([class*="-"])) { border-collapse: collapse; width: 100%; font-size: 13px; line-height: 20px; font-variant-numeric: tabular-nums; }
+:where(table:not([class*="-"])) :where(th, td) { text-align: right; padding: 8px 16px; border-bottom: 1px solid var(--line); white-space: nowrap; vertical-align: top; font-weight: 400; }
+:where(table:not([class*="-"])) :where(tr:last-child > td) { border-bottom: 0; }
+:where(table:not([class*="-"])) :where(th) { font-size: 12px; color: var(--muted); }
+:where(table:not([class*="-"])) :where(th:first-child, td:first-child, td.l, th.l) { text-align: left; }
+td.r, th.r { text-align: right; }
+td.n { color: var(--muted); width: 1%; font-family: var(--mono); font-size: 12px; }
+td.mono { font-family: var(--mono); font-size: 12px; letter-spacing: 0; }
+td.wrap { white-space: normal; }
+td.blank, td .s { color: var(--muted); }
+td .s { font-size: 12px; }
+tr.tot td { font-weight: 590; border-top: 1px solid var(--line-strong); }
+
+.rules { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.rules.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rules.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.rules li { padding: 14px 16px; display: grid; gap: 4px; align-content: start; min-width: 0; box-shadow: 1px 0 0 var(--line), 0 1px 0 var(--line); overflow-wrap: anywhere; }
+.rules b { font-size: 13px; font-weight: 510; }
+.rules span { font-size: 12.5px; color: var(--muted); line-height: 19px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; font-size: 12px; color: var(--muted); }
+.legend > span { display: inline-flex; gap: 6px; align-items: center; }
+
+.callout { --tone: var(--accent); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: grid; gap: 4px; }
+.callout.crit { --tone: var(--crit); }
+.callout.warn { --tone: var(--warn); }
+.callout.ok { --tone: var(--ok); }
+.label { font-size: 12px; color: var(--muted); }
+.callout .label { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 510; color: var(--ink); }
+.callout .label::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--tone); }
+.callout p { margin: 0; color: var(--muted); }
+.callout p b { color: var(--ink); font-weight: 510; }
+.codeblock { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); min-width: 0; overflow: hidden; }
+.codeblock .file { padding: 9px 16px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 12px; letter-spacing: 0; color: var(--ink); overflow-wrap: anywhere; }
+.codeblock pre { margin: 0; padding: 14px 16px; overflow-x: auto; font-family: var(--mono); font-size: 12.5px; line-height: 20px; letter-spacing: 0; }
+.codeblock pre code { font-size: inherit; overflow-wrap: normal; }
+.codeblock :is(.add, .del, .hl) { display: inline-block; min-width: calc(100% + 32px); margin-inline: -16px; padding-inline: 16px; }
+.codeblock .add { background: var(--ok-soft); color: var(--ok); }
+.codeblock .del { background: var(--crit-soft); color: var(--crit); }
+.codeblock .hl { background: var(--accent-soft); }
+.codeblock .cmt { color: var(--muted); }
+
+.fl { display: inline-block; font-family: var(--sans); font-size: 11px; line-height: 18px; font-weight: 510; letter-spacing: 0; color: var(--muted); border-radius: var(--radius-sm); padding: 0 6px; background: var(--surface); white-space: nowrap; }
+.fl.a { color: var(--accent); background: var(--accent-soft); }
+.fl.crit { color: var(--crit); background: var(--crit-soft); }
+.fl.warn { color: var(--warn); background: var(--warn-soft); }
+.fl.ok { color: var(--ok); background: var(--ok-soft); }
+
+.chip { --bl: 0.93; --bc: 0.04; --dl: 0.31; --mk: oklch(0.74 0.12 var(--h, 250)); --wash: oklch(0.225 0.022 var(--h, 250));
+  display: inline-block; font-family: var(--mono); font-weight: 500; font-size: 12px; line-height: 18px; letter-spacing: 0; padding: 0 6px; border-radius: var(--radius-sm); white-space: nowrap;
+  background: oklch(calc(var(--dl) - 0.07) 0.045 var(--h, 250)); color: oklch(0.9 0.06 var(--h, 250)); border: 1px solid oklch(calc(var(--dl) + 0.08) 0.06 var(--h, 250)); }
+:root[data-mode="light"] .chip { --mk: oklch(0.63 0.13 var(--h, 250)); --wash: oklch(0.965 0.016 var(--h, 250));
+  background: oklch(var(--bl) var(--bc) var(--h, 250)); color: oklch(0.33 0.11 var(--h, 250)); border-color: oklch(calc(var(--bl) - 0.12) calc(var(--bc) + 0.03) var(--h, 250)); }
+.chip.k-enum { border-style: dashed; }
+.chip.k-union { border-style: dotted; border-width: 1.5px; }
+.chip.k-external, :root[data-mode="light"] .chip.k-external { background: transparent; }
+.rules .chip, .legend .chip { font-size: 11.5px; line-height: 17px; padding: 0 5px; }
+:root:is([data-chips="dot"], [data-chips="dotwash"], [data-chips="bar"])[data-mode] .chip { background: none; border: 0; border-radius: 0; padding: 0; color: var(--ink); }
+:is(:root[data-chips="dot"], :root[data-chips="dotwash"]) .chip::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--mk); vertical-align: 1px; }
+:is(:root[data-chips="dot"], :root[data-chips="dotwash"]) .chip.k-enum::before { border-radius: 1.5px; }
+:is(:root[data-chips="dot"], :root[data-chips="dotwash"]) .chip.k-union::before { border-radius: 1px; transform: rotate(45deg) scale(0.85); }
+:is(:root[data-chips="dot"], :root[data-chips="dotwash"]) .chip.k-external::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--mk); }
+:root[data-chips="dotwash"][data-mode] .chip { background: var(--wash); border-radius: var(--radius-sm); padding: 0 7px 0 6px; }
+:root[data-chips="bar"][data-mode] .chip { border-left: 2px solid var(--mk); padding-left: 6px; }
+:root[data-chips="bar"][data-mode] .chip.k-enum { border-left-style: dashed; }
+:root[data-chips="bar"][data-mode] .chip:is(.k-union, .k-external) { border-left-style: dotted; }
+
+.app[data-layout="article"] { max-width: none; padding: 0; font-size: 16px; line-height: 26px; letter-spacing: -0.011em; }
+.app[data-layout="article"] > :is(main, footer), .art-bar > div { width: 100%; max-width: 1088px; margin-inline: auto;
+  padding-inline: max(24px, env(safe-area-inset-left, 0px)) max(24px, env(safe-area-inset-right, 0px)); }
+html:has(.art-bar) { scroll-padding-top: 80px; scroll-behavior: smooth; }
+.art-bar { position: sticky; top: 0; z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); }
+.art-bar > div { display: flex; align-items: center; gap: 24px; min-height: 56px; }
+.art-bar strong { font-size: 14px; font-weight: 510; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.art-bar nav { display: flex; gap: 20px; margin-left: auto; font-size: 13px; line-height: 20px; }
+.art-bar nav a { color: var(--muted); text-decoration: none; white-space: nowrap; transition: color 0.15s; }
+.art-bar nav a:hover, .art-bar nav a[aria-current] { color: var(--ink); }
+.art-head { padding: 96px 0 56px; }
+.art-head h1 { margin: 0; font-size: 44px; line-height: 48px; font-weight: 590; letter-spacing: -0.02em; }
+.art-head p { margin: 20px 0 0; max-width: 640px; font-size: 18px; line-height: 28px; color: var(--muted); }
+.app[data-layout="article"] > main > section { padding: 96px 0; border-top: 1px solid var(--line); }
+.app[data-layout="article"] > main > section > h2 { margin: 0 0 24px; max-width: 720px; font-size: 32px; line-height: 40px; font-weight: 590; letter-spacing: -0.012em; }
+.app[data-layout="article"] > main > section > h3 { margin: 56px 0 16px; font-size: 20px; line-height: 27px; font-weight: 590; letter-spacing: -0.012em; }
+.app[data-layout="article"] .prose { gap: 16px; font-size: 16px; line-height: 26px; }
+.app[data-layout="article"] .prose h3 { margin-top: 24px; font-size: 20px; line-height: 27px; letter-spacing: -0.012em; }
+.app[data-layout="article"] :is(.cap, .fig figcaption) { margin-top: 24px; font-size: 15px; line-height: 24px; }
+.app[data-layout="article"] > main > section > :is(.fig, .pane, .card, .grid2, .rules, .callout, .codeblock) { margin-top: 40px; }
+.app[data-layout="article"] .rules li { padding: 28px; gap: 8px; }
+.app[data-layout="article"] .rules b { font-size: 15px; line-height: 24px; }
+.app[data-layout="article"] .rules span { font-size: 14px; line-height: 22px; }
+.app[data-layout="article"] .callout { max-width: 640px; padding: 20px 24px; font-size: 14px; line-height: 22px; }
+.app[data-layout="article"] .callout .label { font-size: 14px; }
+.app[data-layout="article"] :where(table:not([class*="-"])) { font-size: 14px; line-height: 22px; }
+.app[data-layout="article"] :where(table:not([class*="-"])) :where(th, td) { text-align: left; white-space: normal; padding: 12px 24px 12px 0; }
+.app[data-layout="article"] .card :where(th, td):first-child { padding-left: 16px; }
+.app[data-layout="article"] :where(table) td.r, .app[data-layout="article"] :where(table) th.r { text-align: right; }
+.app[data-layout="article"] :where(table:not([class*="-"])) :where(th) { font-size: 13px; }
+.art-table { margin-top: 32px; overflow-x: auto; }
+.art-table > table { min-width: 560px; }
+.app[data-layout="article"] > footer { padding-block: 32px 72px; font-size: 13px; line-height: 20px; color: var(--muted); }
+
+@media (max-width: 760px) {
+  .app { padding-inline: 16px; }
+  .right { justify-content: flex-start; margin-left: 0; }
+  nav.seg { overflow-x: auto; padding: 3px; margin: -3px; width: calc(100% + 6px); }
+  .grid2, .rules.c2, .rules.c3 { grid-template-columns: minmax(0, 1fr); }
+  .rules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app[data-layout="article"] > :is(main, footer), .art-bar > div { padding-inline: 16px; }
+  .app[data-layout="article"] .rules { grid-template-columns: minmax(0, 1fr); }
+  .app[data-layout="article"] .rules li { padding: 20px; }
+  .art-table > table { min-width: 0; }
+  nav.seg button { padding: 0 11px; }
+  .art-bar { top: -52px; }
+  .art-bar > div { flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
+  .art-bar strong, .art-bar .seg { height: 52px; align-items: center; line-height: 52px; }
+  .art-bar strong { flex: 1 1 0; }
+  .art-bar nav { order: 3; width: 100%; margin: 0; height: 42px; align-items: center; overflow-x: auto; }
+  .art-head { padding: 56px 0 40px; }
+  .art-head h1 { font-size: 34px; line-height: 40px; }
+  .app[data-layout="article"] > main > section { padding: 64px 0; }
+  .app[data-layout="article"] > main > section > h2 { font-size: 25px; line-height: 32px; }
+}
+@media (max-width: 460px) {
+  .rules { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.art-bar) { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* page */
+.gal-jump { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; line-height: 20px; }
+.gal-jump a { color: var(--muted); text-decoration: none; }
+.gal-jump a:hover { color: var(--ink); }
+.gal-item { min-width: 0; padding-top: 28px; border-top: 1px solid var(--line); scroll-margin-top: 8px; }
+.gal-item > h2 { margin: 0; font-size: 18px; line-height: 26px; font-weight: 590; letter-spacing: -0.012em; }
+.gal-call { margin: 4px 0 0; font-size: 13px; }
+.gal-about { margin: 4px 0 0; color: var(--muted); }
+.gal-body { margin: 20px 0 28px; min-width: 0; }
+.gal-part > :is(p, div, ul, nav) + :is(p, div, ul, nav, button) { margin-top: 14px; }
+.gal-part > span + span { margin-left: 8px; }
+.gal-part + .gal-part { margin-top: 24px; }
+.gal-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.gal-tools input { max-width: 280px; }
+.gal-group { margin: 20px 0 10px; font-size: 13px; font-weight: 510; }
+.gal-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 6px; }
+.gal-icons button { display: grid; justify-items: center; gap: 10px; min-width: 0; padding: 16px 6px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--ink); cursor: pointer; transition: border-color 150ms; }
+.gal-icons button:hover { border-color: var(--line-strong); }
+.gal-icons span { max-width: 100%; font: 400 11.5px/16px var(--mono); color: var(--muted); overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+
+<div class="app" data-layout="tool">
+  <header class="top">
+    <div class="ttl">
+      <h1>Page resources</h1>
+      <span class="sub"><b>148</b> icons · <b>8</b> diagrams · <b>19</b> component groups · <b>15</b> mock-ups · <b>10</b> patterns</span>
+    </div>
+    <div class="right">
+      <div class="seg" role="radiogroup" aria-label="Theme">
+        <button type="button" role="radio" data-mode="dark" aria-checked="true">Dark</button>
+        <button type="button" role="radio" data-mode="light" aria-checked="false">Light</button>
+      </div>
+      <div class="seg" role="radiogroup" aria-label="Name style" id="chip-picker">
+        <button type="button" role="radio" data-cs="dot" aria-checked="false" tabindex="-1">Dot</button>
+        <button type="button" role="radio" data-cs="dotwash" aria-checked="true">Dot + wash</button>
+        <button type="button" role="radio" data-cs="bar" aria-checked="false" tabindex="-1">Left bar</button>
+        <button type="button" role="radio" data-cs="chip" aria-checked="false" tabindex="-1">Chip</button>
+      </div>
+    </div>
+    <nav class="seg" role="tablist" aria-label="Views">
+      <button type="button" role="tab" data-view="icons" aria-selected="true">Icons</button>
+      <button type="button" role="tab" data-view="diagrams" aria-selected="false">Diagrams</button>
+      <button type="button" role="tab" data-view="components" aria-selected="false">Components</button>
+      <button type="button" role="tab" data-view="mockups" aria-selected="false">Mock-ups</button>
+      <button type="button" role="tab" data-view="patterns" aria-selected="false">Patterns</button>
+      <button type="button" role="tab" data-view="parts" aria-selected="false">Page parts</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="view" id="v-icons">
+<div class="gal-tools"><input class="ui-input" id="icon-find" type="search" placeholder="Find an icon" aria-label="Find an icon"><span class="label" id="icon-count" role="status"></span></div><p class="gal-call"><code>icon("truck")</code></p><div id="icon-sheet"></div>
+    </section>
+    <section class="view" id="v-diagrams" hidden>
+<nav class="gal-jump" aria-label="On this tab"><a href="#diagram-flow">flow</a><a href="#diagram-tree">tree</a><a href="#diagram-sequence">sequence</a><a href="#diagram-layers">layers</a><a href="#diagram-states">states</a><a href="#diagram-timeline">timeline</a><a href="#diagram-swimlanes">swimlanes</a><a href="#diagram-compare">compare</a></nav><section class="gal-item" id="diagram-flow"><h2>flow</h2><p class="gal-call"><code>diagrams.flow(el, spec)</code></p><p class="gal-about">Steps, forks, joins and pipelines.</p><div class="gal-body"><div id="order-flow"></div></div></section><section class="gal-item" id="diagram-tree"><h2>tree</h2><p class="gal-call"><code>diagrams.tree(el, spec)</code></p><p class="gal-about">What depends on what, with a condition on each branch.</p><div class="gal-body"><div id="delivery-fields"></div></div></section><section class="gal-item" id="diagram-sequence"><h2>sequence</h2><p class="gal-call"><code>diagrams.sequence(el, spec)</code></p><p class="gal-about">Who calls whom, in order.</p><div class="gal-body"><div id="loan-calls"></div></div></section><section class="gal-item" id="diagram-layers"><h2>layers</h2><p class="gal-call"><code>diagrams.layers(el, spec)</code></p><p class="gal-about">The parts of a system, from user to storage.</p><div class="gal-body"><div id="shop-layers"></div></div></section><section class="gal-item" id="diagram-states"><h2>states</h2><p class="gal-call"><code>diagrams.states(el, spec)</code></p><p class="gal-about">The statuses of one thing and what moves it on.</p><div class="gal-body"><div id="parcel-states"></div></div></section><section class="gal-item" id="diagram-timeline"><h2>timeline</h2><p class="gal-call"><code>diagrams.timeline(el, spec)</code></p><p class="gal-about">Progress through steps, or dated events.</p><div class="gal-body"><div id="parcel-trip"></div></div></section><section class="gal-item" id="diagram-swimlanes"><h2>swimlanes</h2><p class="gal-call"><code>diagrams.swimlanes(el, spec)</code></p><p class="gal-about">A process that passes between people.</p><div class="gal-body"><div id="refund-lanes"></div></div></section><section class="gal-item" id="diagram-compare"><h2>compare</h2><p class="gal-call"><code>diagrams.compare(el, spec)</code></p><p class="gal-about">What a change adds and removes.</p><div class="gal-body"><div id="mail-change"></div></div></section>
+    </section>
+    <section class="view" id="v-components" hidden>
+<nav class="gal-jump" aria-label="On this tab"><a href="#component-tabs">Tabs</a><a href="#component-choices">Choices</a><a href="#component-stepper">Stepper</a><a href="#component-form-fields">Form fields</a><a href="#component-buttons">Buttons</a><a href="#component-status">Status</a><a href="#component-progress-and-countdown">Progress and countdown</a><a href="#component-cells-and-cards">Cells and cards</a><a href="#component-stats">Stats</a><a href="#component-accordion">Accordion</a><a href="#component-file-panel-and-code">File panel and code</a><a href="#component-diff">Diff</a><a href="#component-json">JSON</a><a href="#component-key-value-list">Key-value list</a><a href="#component-side-list">Side list</a><a href="#component-messages">Messages</a><a href="#component-dialog-and-toast">Dialog and toast</a><a href="#component-table">Table</a><a href="#component-small-parts">Small parts</a></nav><section class="gal-item" id="component-tabs"><h2>Tabs</h2><p class="gal-call"><code>UI.tabs(el, { items, look })</code></p><p class="gal-about">Switch between views of one subject. Looks: pill, line, side.</p><div class="gal-body">
+<div class="gal-part">
+<div data-ui="tabs" data-look="line" aria-label="Order">
+  <button data-panel="p-items" aria-selected="true">Items</button>
+  <button data-panel="p-parcel">Parcel</button>
+</div>
+<div class="ui-panels">
+  <div id="p-items">Two books and a lamp.</div>
+  <div id="p-parcel" hidden>Left the depot at 09:20.</div>
+</div>
+</div>
+<div class="gal-part">
+<div id="order-tabs"></div>
+</div>
+<div class="gal-part">
+<div class="ui-side"><div id="help-tabs"></div></div>
+</div></div></section><section class="gal-item" id="component-choices"><h2>Choices</h2><p class="gal-call"><code>UI.choice(el, { items, look })</code></p><p class="gal-about">Pick one or several. Looks: pick, segment, answer.</p><div class="gal-body">
+<div class="gal-part">
+<div id="example"></div>
+</div>
+<div class="gal-part">
+<div data-ui="choice" data-look="segment" aria-label="Units">
+  <button value="kg" aria-checked="true">Metric</button>
+  <button value="lb">Imperial</button>
+</div>
+</div></div></section><section class="gal-item" id="component-stepper"><h2>Stepper</h2><p class="gal-call"><code>UI.stepper(el, { steps, onChange })</code></p><p class="gal-about">Walk through a figure step by step.</p><div class="gal-body">
+<div class="gal-part">
+<div id="walk"></div>
+</div></div></section><section class="gal-item" id="component-form-fields"><h2>Form fields</h2><p class="gal-call"><code>.ui-field, UI.field(el, { state, text })</code></p><p class="gal-about">Inputs with a required, optional, hidden or error state.</p><div class="gal-body">
+<div class="gal-part">
+<div class="ui-form">
+  <div class="ui-field" data-state="required">
+    <label class="ui-label" for="name">Name <code>buyer.name</code></label>
+    <input class="ui-input" id="name" value="Ana Reyes" aria-required="true">
+    <p class="ui-help">As printed on the parcel.</p>
+  </div>
+  <div class="ui-field" data-state="optional">
+    <label class="ui-label" for="note">Note for the courier</label>
+    <textarea class="ui-input" id="note"></textarea>
+  </div>
+  <div class="ui-field">
+    <label class="ui-label" for="speed">Speed</label>
+    <span class="ui-select"><select class="ui-input" id="speed"><option>Standard</option><option>Next day</option></select></span>
+  </div>
+  <div class="ui-field">
+    <label class="ui-label" for="weight">Weight</label>
+    <span class="ui-unit"><input class="ui-input" id="weight" type="number" value="2.4"><span>kg</span></span>
+  </div>
+  <div class="ui-field" id="locker">
+    <label class="ui-label" for="locker-code">Locker code</label>
+    <input class="ui-input" id="locker-code">
+  </div>
+  <div class="ui-field">
+    <span class="ui-label" id="gift-l">Gift wrap</span>
+    <div data-ui="choice" data-look="answer" aria-labelledby="gift-l"><button value="yes">Yes</button><button value="no">No</button></div>
+  </div>
+  <label class="ui-switch"><input type="checkbox" role="switch" checked><span>Email updates</span></label>
+  <label class="ui-check"><input type="checkbox"><span>Leave at the door</span></label>
+  <label class="ui-check"><input type="radio" name="pay"><span>Pay by card</span></label>
+</div>
+</div></div></section><section class="gal-item" id="component-buttons"><h2>Buttons</h2><p class="gal-call"><code>.ui-btn, .ui-icon-btn, UI.copy(button, text)</code></p><p class="gal-about">Start an action or copy text.</p><div class="gal-body">
+<div class="gal-part">
+<div class="ui-row">
+  <button type="button" class="ui-btn ui-btn-primary">Place order</button>
+  <button type="button" class="ui-btn">Save cart</button>
+  <button type="button" class="ui-btn ui-btn-ghost">Cancel</button>
+  <button type="button" class="ui-btn ui-btn-danger">Delete</button>
+  <button type="button" class="ui-icon-btn" aria-label="Reset"><i data-ui-icon="reset"></i></button>
+  <button data-ui="copy" class="ui-btn" data-copy="PX-2041"></button>
+  <button data-ui="copy" class="ui-icon-btn" data-copy="PX-2041" aria-label="Copy the code"></button>
+</div>
+</div></div></section><section class="gal-item" id="component-status"><h2>Status</h2><p class="gal-call"><code>.ui-tag, .ui-dot</code></p><p class="gal-about">A status in words, with a color.</p><div class="gal-body">
+<div class="gal-part">
+<span class="ui-tag" data-tone="ok">Delivered</span>
+<span class="ui-tag">Draft</span>
+<span class="ui-dot" data-tone="warn">Late</span>
+<span class="ui-dot" data-tone="none">Not started</span>
+</div></div></section><section class="gal-item" id="component-progress-and-countdown"><h2>Progress and countdown</h2><p class="gal-call"><code>UI.progress(el, options), UI.countdown(el, options)</code></p><p class="gal-about">How far, or how long is left.</p><div class="gal-body">
+<div class="gal-part">
+<div id="load"></div>
+<div id="hold"></div>
+</div></div></section><section class="gal-item" id="component-cells-and-cards"><h2>Cells and cards</h2><p class="gal-call"><code>.ui-cells, .ui-cards</code></p><p class="gal-about">Short facts side by side, or links to parts.</p><div class="gal-body">
+<div class="gal-part">
+<div class="ui-cells">
+  <div><code>orders.json</code><p>One entry per order.</p></div>
+  <div><b>Courier</b><p>Scans each parcel twice.</p></div>
+  <div><b>Library</b><p>Sends a reminder after 14 days.</p></div>
+</div>
+</div>
+<div class="gal-part">
+<div class="ui-cards">
+  <article class="ui-card">
+    <div class="ui-card-art"><svg width="120" height="60" viewBox="0 0 120 60" fill="none" stroke="currentColor" aria-hidden="true"><rect x=".5" y="10.5" width="44" height="39" rx="6"/><rect x="75.5" y="10.5" width="44" height="39" rx="6"/></svg></div>
+    <div class="ui-card-foot"><p><b>Returns.</b> See how a parcel comes back.</p><a class="ui-arrow" href="#component-cells-and-cards" aria-label="Open returns"></a></div>
+  </article>
+</div>
+</div></div></section><section class="gal-item" id="component-stats"><h2>Stats</h2><p class="gal-call"><code>.ui-stats</code></p><p class="gal-about">A few numbers.</p><div class="gal-body">
+<div class="gal-part">
+<dl class="ui-stats">
+  <div><dt>Orders today</dt><dd>1,204 <small data-tone="ok">+4%</small></dd></div>
+  <div><dt>Late</dt><dd>17 <small>of 1,204</small></dd></div>
+</dl>
+</div></div></section><section class="gal-item" id="component-accordion"><h2>Accordion</h2><p class="gal-call"><code>.ui-acc</code></p><p class="gal-about">Detail that opens on demand.</p><div class="gal-body">
+<div class="gal-part">
+<div class="ui-acc">
+  <details open><summary>Return window <span class="ui-end">30 days</span></summary><div class="ui-acc-body">Count from the day of delivery.</div></details>
+  <details><summary>Damaged parcel</summary><div class="ui-acc-body">Send a photo first.</div></details>
+</div>
+</div></div></section><section class="gal-item" id="component-file-panel-and-code"><h2>File panel and code</h2><p class="gal-call"><code>UI.code(el, { code, path, mark, lit, notes })</code></p><p class="gal-about">A file or a snippet with marked parts.</p><div class="gal-body">
+<div class="gal-part">
+<div id="src"></div>
+</div>
+<div class="gal-part">
+<div class="ui-file">
+  <div class="ui-file-head"><span class="ui-file-path">orders.csv</span><span class="ui-file-note">row 41</span></div>
+  <div class="ui-file-body">The row has <mark class="ui-lit">3 items</mark>.</div>
+</div>
+</div></div></section><section class="gal-item" id="component-diff"><h2>Diff</h2><p class="gal-call"><code>UI.diff(el, { before, after })</code></p><p class="gal-about">Two versions of a text.</p><div class="gal-body">
+<div class="gal-part">
+<div id="change"></div>
+</div></div></section><section class="gal-item" id="component-json"><h2>JSON</h2><p class="gal-call"><code>UI.json(el, { data, lit })</code></p><p class="gal-about">A request or a response that folds.</p><div class="gal-body">
+<div class="gal-part">
+<div id="req"></div>
+</div></div></section><section class="gal-item" id="component-key-value-list"><h2>Key-value list</h2><p class="gal-call"><code>.ui-kv</code></p><p class="gal-about">The fields of one thing.</p><div class="gal-body">
+<div class="gal-part">
+<dl class="ui-kv">
+  <div><dt>Parcel</dt><dd>PX-2041</dd></div>
+  <div><dt>Status</dt><dd><span class="ui-tag" data-tone="ok">Delivered</span></dd></div>
+</dl>
+</div></div></section><section class="gal-item" id="component-side-list"><h2>Side list</h2><p class="gal-call"><code>UI.from(el, { items, scope })</code></p><p class="gal-about">Where each part of a figure comes from.</p><div class="gal-body">
+<div class="gal-part">
+<div class="ui-split" id="label-figure">
+  <div>
+    <p>Parcel <mark class="ui-lit" data-ref="id">PX-2041</mark> goes to <mark class="ui-lit" data-ref="city">Porto</mark>.</p>
+  </div>
+  <div id="label-from"></div>
+</div>
+</div></div></section><section class="gal-item" id="component-messages"><h2>Messages</h2><p class="gal-call"><code>.ui-empty, .ui-error, .ui-notice, data-tip</code></p><p class="gal-about">Empty, error and notice messages, and tooltips.</p><div class="gal-body">
+<div class="gal-part">
+<div class="ui-empty"><b>No parcels yet</b>Add an order to see it here.</div>
+
+<p class="ui-error" role="alert"><i data-ui-icon="alert"></i>The postcode needs 5 digits.</p>
+
+<div class="ui-notice" data-tone="warn"><i data-ui-icon="alert"></i><div><b>The depot closes at 18:00.</b> Later parcels leave tomorrow.</div></div>
+
+<p>The courier scans the <span data-tip="Stock keeping unit: one code per product">SKU</span>.</p>
+<button type="button" class="ui-icon-btn" aria-label="Sync" data-tip="Sync now"><i data-ui-icon="reset"></i></button>
+</div></div></section><section class="gal-item" id="component-dialog-and-toast"><h2>Dialog and toast</h2><p class="gal-call"><code>UI.dialog(options), UI.toast(text)</code></p><p class="gal-about">Ask before an action, then confirm it.</p><div class="gal-body">
+<div class="gal-part">
+<button type="button" class="ui-btn" id="del">Delete order</button>
+</div></div></section><section class="gal-item" id="component-table"><h2>Table</h2><p class="gal-call"><code>UI.table(el, { columns, rows, filter, facet, expand })</code></p><p class="gal-about">Rows that a reader sorts, filters and opens.</p><div class="gal-body">
+<div class="gal-part">
+<div id="orders"></div>
+</div></div></section><section class="gal-item" id="component-small-parts"><h2>Small parts</h2><p class="gal-call"><code>.ui-crumbs, .ui-legend, .ui-kbd, UI.avatar(name)</code></p><p class="gal-about">A path, a legend, a key and a person.</p><div class="gal-body">
+<div class="gal-part">
+<nav class="ui-crumbs" aria-label="Breadcrumb"><ol><li><a href="#component-small-parts">Shop</a></li><li><a href="#component-small-parts">Orders</a></li><li aria-current="page">PX-2041</li></ol></nav>
+
+<ul class="ui-legend">
+  <li style="--ui-c: var(--accent)">Selected</li>
+  <li data-mark="box">Step</li>
+  <li data-mark="line">Always runs</li>
+  <li data-mark="dash">Runs on error</li>
+</ul>
+
+<p>Press <kbd class="ui-kbd">Esc</kbd> to close.</p>
+
+<span class="ui-avatars" id="team"></span>
+</div></div></section>
+    </section>
+    <section class="view" id="v-mockups" hidden>
+<nav class="gal-jump" aria-label="On this tab"><a href="#mockup-sheet">sheet</a><a href="#mockup-browser">browser</a><a href="#mockup-terminal">terminal</a><a href="#mockup-code">code</a><a href="#mockup-database">database</a><a href="#mockup-api">api</a><a href="#mockup-chat">chat</a><a href="#mockup-email">email</a><a href="#mockup-board">board</a><a href="#mockup-phone">phone</a><a href="#mockup-paper">paper</a><a href="#mockup-log">log</a><a href="#mockup-calendar">calendar</a><a href="#mockup-diff">diff</a><a href="#mockup-settings">settings</a></nav><section class="gal-item" id="mockup-sheet"><h2>sheet</h2><p class="gal-call"><code>Mock.sheet(el, data)</code></p><p class="gal-about">A spreadsheet with the row that matters.</p><div class="gal-body"><div id="mock-sheet"></div></div></section><section class="gal-item" id="mockup-browser"><h2>browser</h2><p class="gal-call"><code>Mock.browser(el, data)</code></p><p class="gal-about">A web page, with tabs.</p><div class="gal-body"><div id="mock-browser"></div></div></section><section class="gal-item" id="mockup-terminal"><h2>terminal</h2><p class="gal-call"><code>Mock.terminal(el, data)</code></p><p class="gal-about">Commands and their output.</p><div class="gal-body"><div id="mock-terminal"></div></div></section><section class="gal-item" id="mockup-code"><h2>code</h2><p class="gal-call"><code>Mock.code(el, data)</code></p><p class="gal-about">An editor with files and notes.</p><div class="gal-body"><div id="mock-code"></div></div></section><section class="gal-item" id="mockup-database"><h2>database</h2><p class="gal-call"><code>Mock.database(el, data)</code></p><p class="gal-about">A table, a query and its rows.</p><div class="gal-body"><div id="mock-database"></div></div></section><section class="gal-item" id="mockup-api"><h2>api</h2><p class="gal-call"><code>Mock.api(el, data)</code></p><p class="gal-about">A request and its response.</p><div class="gal-body"><div id="mock-api"></div></div></section><section class="gal-item" id="mockup-chat"><h2>chat</h2><p class="gal-call"><code>Mock.chat(el, data)</code></p><p class="gal-about">A team channel.</p><div class="gal-body"><div id="mock-chat"></div></div></section><section class="gal-item" id="mockup-email"><h2>email</h2><p class="gal-call"><code>Mock.email(el, data)</code></p><p class="gal-about">A message and the inbox.</p><div class="gal-body"><div id="mock-email"></div></div></section><section class="gal-item" id="mockup-board"><h2>board</h2><p class="gal-call"><code>Mock.board(el, data)</code></p><p class="gal-about">A task board.</p><div class="gal-body"><div id="mock-board"></div></div></section><section class="gal-item" id="mockup-phone"><h2>phone</h2><p class="gal-call"><code>Mock.phone(el, data)</code></p><p class="gal-about">A phone screen.</p><div class="gal-body"><div id="mock-phone"></div></div></section><section class="gal-item" id="mockup-paper"><h2>paper</h2><p class="gal-call"><code>Mock.paper(el, data)</code></p><p class="gal-about">A printed form.</p><div class="gal-body"><div id="mock-paper"></div></div></section><section class="gal-item" id="mockup-log"><h2>log</h2><p class="gal-call"><code>Mock.log(el, data)</code></p><p class="gal-about">Log lines with levels.</p><div class="gal-body"><div id="mock-log"></div></div></section><section class="gal-item" id="mockup-calendar"><h2>calendar</h2><p class="gal-call"><code>Mock.calendar(el, data)</code></p><p class="gal-about">A week with events.</p><div class="gal-body"><div id="mock-calendar"></div></div></section><section class="gal-item" id="mockup-diff"><h2>diff</h2><p class="gal-call"><code>Mock.diff(el, data)</code></p><p class="gal-about">A merge request with comments.</p><div class="gal-body"><div id="mock-diff"></div></div></section><section class="gal-item" id="mockup-settings"><h2>settings</h2><p class="gal-call"><code>Mock.settings(el, data)</code></p><p class="gal-about">A settings page.</p><div class="gal-body"><div id="mock-settings"></div></div></section>
+    </section>
+    <section class="view" id="v-patterns" hidden>
+<nav class="gal-jump" aria-label="On this tab"><a href="#pattern-follow">follow</a><a href="#pattern-playground">playground</a><a href="#pattern-linked">linked</a><a href="#pattern-simulate">simulate</a><a href="#pattern-compare">compare</a><a href="#pattern-scrubber">scrubber</a><a href="#pattern-whatif">whatif</a><a href="#pattern-reveal">reveal</a><a href="#pattern-annotate">annotate</a><a href="#pattern-zoom">zoom</a></nav><section class="gal-item" id="pattern-follow"><h2>follow</h2><p class="gal-call"><code>Pattern.follow(el, options)</code></p><p class="gal-about">Where a value comes from and what each stage does to it.</p><div class="gal-body"><div id="follow"></div></div></section><section class="gal-item" id="pattern-playground"><h2>playground</h2><p class="gal-call"><code>Pattern.playground(el, options)</code></p><p class="gal-about">Which answers show, hide or require other fields.</p><div class="gal-body"><div id="playground"></div></div></section><section class="gal-item" id="pattern-linked"><h2>linked</h2><p class="gal-call"><code>Pattern.linked(el, options)</code></p><p class="gal-about">How a line in one place becomes something in another.</p><div class="gal-body"><div id="linked"></div></div></section><section class="gal-item" id="pattern-simulate"><h2>simulate</h2><p class="gal-call"><code>Pattern.simulate(el, options)</code></p><p class="gal-about">What happens after an action, how long it takes, how it fails.</p><div class="gal-body"><div id="simulate"></div></div></section><section class="gal-item" id="pattern-compare"><h2>compare</h2><p class="gal-call"><code>Pattern.compare(el, options)</code></p><p class="gal-about">What a change does to a screen, a file or a rule.</p><div class="gal-body"><div id="compare"></div></div></section><section class="gal-item" id="pattern-scrubber"><h2>scrubber</h2><p class="gal-call"><code>Pattern.scrubber(el, options)</code></p><p class="gal-about">How a state changes over time.</p><div class="gal-body"><div id="scrubber"></div></div></section><section class="gal-item" id="pattern-whatif"><h2>whatif</h2><p class="gal-call"><code>Pattern.whatif(el, options)</code></p><p class="gal-about">How far an output moves when an input moves.</p><div class="gal-body"><div id="whatif"></div></div></section><section class="gal-item" id="pattern-reveal"><h2>reveal</h2><p class="gal-call"><code>Pattern.reveal(el, options)</code></p><p class="gal-about">A fact that most people guess wrong.</p><div class="gal-body"><div id="reveal"></div></div></section><section class="gal-item" id="pattern-annotate"><h2>annotate</h2><p class="gal-call"><code>Pattern.annotate(el, options)</code></p><p class="gal-about">The parts of one picture or screen.</p><div class="gal-body"><div id="annotate"></div></div></section><section class="gal-item" id="pattern-zoom"><h2>zoom</h2><p class="gal-call"><code>Pattern.zoom(el, options)</code></p><p class="gal-about">A system too big for one picture.</p><div class="gal-body"><div id="zoom"></div></div></section>
+    </section>
+    <section class="view" id="v-parts" hidden>
+<nav class="gal-jump" aria-label="On this tab"><a href="#part-facts">Fact cells</a><a href="#part-chips">Chips</a><a href="#part-callout">Callout</a><a href="#part-code">Code block</a><a href="#part-table">Plain table</a><a href="#part-kv">Key values</a><a href="#part-tree">tree</a><a href="#part-treemap">treemap</a><a href="#part-boxes">boxes</a><a href="#part-map">map</a></nav><section class="gal-item" id="part-facts"><h2>Fact cells</h2><p class="gal-call"><code>ul.rules</code></p><p class="gal-about">Three or four short facts under the header.</p><div class="gal-body"><ul class="rules"><li><b>Depot</b><span>Sorts 4,200 parcels a night.</span></li><li><b>Vans</b><span>18 vans leave at 07:00.</span></li><li><b>Scans</b><span>Each parcel gets 5 scans.</span></li><li><b>Returns</b><span>3 of 100 parcels come back.</span></li></ul></div></section><section class="gal-item" id="part-chips"><h2>Chips</h2><p class="gal-call"><code>chip(name, kind)</code></p><p class="gal-about">A name the reader must spot again. The mark shows the kind.</p><div class="gal-body"><p class="legend"><span><b data-chip="Parcel"></b> thing</span><span><b data-chip="ParcelStatus" data-kind="enum"></b> option set</span><span><b data-chip="Payment" data-kind="union"></b> alternative</span><span><b data-chip="Courier" data-kind="external"></b> external</span></p></div></section><section class="gal-item" id="part-callout"><h2>Callout</h2><p class="gal-call"><code>.callout</code></p><p class="gal-about">One thing to know before the rest.</p><div class="gal-body"><div class="grid2"><div class="callout"><span class="label">Cutoff</span><p>Orders after 16:00 leave the next day.</p></div><div class="callout warn"><span class="label">Late scans</span><p>A van without signal sends its scans at night.</p></div><div class="callout crit"><span class="label">Lost parcel</span><p>The shop sends a new one after 10 days.</p></div><div class="callout ok"><span class="label">Safe to retry</span><p>The API ignores a second scan with the same id.</p></div></div></div></section><section class="gal-item" id="part-code"><h2>Code block</h2><p class="gal-call"><code>.codeblock</code></p><p class="gal-about">Code with marked lines.</p><div class="gal-body"><div class="codeblock"><div class="file">shop/fees.py</div><pre><code><span class="cmt"># Free above 50</span>
+<span class="del">-if total &gt; 60:</span>
+<span class="add">+if total &gt; 50:</span>
+<span class="hl">     return 0</span></code></pre></div></div></section><section class="gal-item" id="part-table"><h2>Plain table</h2><p class="gal-call"><code>table</code></p><p class="gal-about">Rows to read. No sort, no filter.</p><div class="gal-body"><div class="card"><div class="pane-h"><span><b>Depots</b></span><span>2 rows</span></div><div class="body"><table><thead><tr><th>Depot</th><th class="l">Status</th><th>Parcels</th></tr></thead><tbody><tr><td>North</td><td class="l"><span class="fl ok">Open</span></td><td>2,410</td></tr><tr><td>Harbor</td><td class="l"><span class="fl warn">Late</span></td><td>1,790</td></tr></tbody></table></div></div></div></section><section class="gal-item" id="part-kv"><h2>Key values</h2><p class="gal-call"><code>.kv</code></p><p class="gal-about">A few facts about one thing.</p><div class="gal-body"><div class="card"><div class="kv"><div><i>Parcel</i><span>PX-204</span></div><div><i>Weight</i><span>3.4 kg</span></div><div><i>Stops left</i><span>4</span></div></div></div></div></section><section class="gal-item" id="part-tree"><h2>tree</h2><p class="gal-call"><code>renderTree(el, roots)</code></p><p class="gal-about">Nested types, schemas or config that open row by row.</p><div class="gal-body"><div class="pane"><div class="pane-b" id="tree"></div></div></div></section><section class="gal-item" id="part-treemap"><h2>treemap</h2><p class="gal-call"><code>renderTreemap(el, options)</code></p><p class="gal-about">Groups that hold items with a size.</p><div class="gal-body"><div id="treemap"></div></div></section><section class="gal-item" id="part-boxes"><h2>boxes</h2><p class="gal-call"><code>renderBoxes(el, options)</code></p><p class="gal-about">Classes as nested boxes. It fills the window, so it has its own page.</p><div class="gal-body"><p class="gal-about">Open <code>examples/interface-boxes.html</code>.</p></div></section><section class="gal-item" id="part-map"><h2>map</h2><p class="gal-call"><code>renderMap(el, options)</code></p><p class="gal-about">Streets, a path and places. It needs street data next to the page.</p><div class="gal-body"><p class="gal-about">Read <code>map.md</code>.</p></div></section>
+    </section>
+  </main>
+</div>
+
+<script>
+const CHIP_ORDER = ["Parcel", "ParcelStatus", "Scan", "Payment", "Courier", "Sorting", "Vans"];
+
+(() => {
+  const modeButtons = document.querySelectorAll("button[data-mode]");
+  function applyMode(mode) {
+    document.documentElement.setAttribute("data-mode", mode);
+    modeButtons.forEach(b => b.setAttribute("aria-checked", String(b.dataset.mode === mode)));
+  }
+  function setMode(mode) {
+    applyMode(mode);
+    try { localStorage.setItem("daniel-artifact-mode", mode); } catch (e) {}
+  }
+  let savedMode = "dark";
+  try { savedMode = localStorage.getItem("daniel-artifact-mode") || "dark"; } catch (e) {}
+  applyMode(savedMode === "light" ? "light" : "dark");
+  modeButtons.forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+
+  const chipButtons = [...document.querySelectorAll("#chip-picker [data-cs]")];
+  function setChips(cs, focus) {
+    if (!["dot", "dotwash", "bar", "chip"].includes(cs)) cs = "dotwash";
+    document.documentElement.setAttribute("data-chips", cs);
+    chipButtons.forEach(b => { const on = b.dataset.cs === cs; b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
+    try { localStorage.setItem("daniel-artifact-chips", cs); } catch (e) {}
+  }
+  let savedChips = "dotwash";
+  try { savedChips = localStorage.getItem("daniel-artifact-chips") || "dotwash"; } catch (e) {}
+  setChips(savedChips);
+  chipButtons.forEach(b => b.addEventListener("click", () => setChips(b.dataset.cs, true)));
+
+  document.addEventListener("keydown", e => {
+    const seg = e.target.closest && e.target.closest(".seg");
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!seg || !step || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    const all = [...seg.querySelectorAll("button:not(:disabled)")];
+    const next = all[(all.indexOf(e.target) + step + all.length) % all.length];
+    e.preventDefault();
+    next.focus();
+    next.click();
+  });
+
+  const CHIP_TIERS = [[0.94, 0.038, 0.3], [0.86, 0.075, 0.4], [0.79, 0.098, 0.23]];
+  function chipStyle(name) {
+    let i = CHIP_ORDER.indexOf(name);
+    if (i < 0) { i = 0; for (const c of name) i = (i * 31 + c.charCodeAt(0)) >>> 0; }
+    const [bl, bc, dl] = CHIP_TIERS[i % 3];
+    return `--h:${Math.round((25 + i * 137.508) % 360)};--bl:${bl};--bc:${bc};--dl:${dl}`;
+  }
+  function chip(name, kind = "model") {
+    const esc = String(name).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    return `<b class="chip k-${kind}" style="${chipStyle(name)}">${esc}</b>`;
+  }
+  document.querySelectorAll("[data-chip]").forEach(el => { el.outerHTML = chip(el.dataset.chip, el.dataset.kind); });
+
+  const tabs = document.querySelectorAll("[data-view]");
+  const views = [...tabs].map(b => b.dataset.view);
+  function show(v) {
+    if (!views.length) return;
+    let target = null;
+    if (!views.includes(v)) {
+      target = v && document.getElementById(v);
+      const view = target && target.closest(".view");
+      v = view ? view.id.slice(2) : views[0];
+    }
+    tabs.forEach(b => b.setAttribute("aria-selected", String(b.dataset.view === v)));
+    views.forEach(x => { document.getElementById("v-" + x).hidden = x !== v; });
+    if (target) target.scrollIntoView();
+  }
+  tabs.forEach(b => {
+    b.setAttribute("aria-controls", "v-" + b.dataset.view);
+    b.addEventListener("click", () => { location.hash = b.dataset.view; show(b.dataset.view); });
+  });
+  window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+  show(location.hash.slice(1));
+
+  const sectionLinks = [...document.querySelectorAll(".art-bar nav a")];
+  const sectionWatch = new IntersectionObserver(seen => seen.forEach(s => {
+    if (s.isIntersecting) sectionLinks.forEach(a => a.hash === "#" + s.target.id ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+  }), { rootMargin: "-25% 0px -70% 0px" });
+  sectionLinks.forEach(a => { const s = document.getElementById(a.hash.slice(1)); if (s) sectionWatch.observe(s); });
+
+  Object.assign(window, { setMode, setChips, chipStyle, chip, show });
+})();
+</script>
+
+<!-- use: icons diagrams components mocks patterns tree treemap -->
+
+<script>
+const TYPES = {
+  Parcel: { doc: "One box on its way to a customer.", fields: [
+    ["id", "str", "Printed on the label."],
+    ["status", "ParcelStatus", "Where it is now.", { added: true }],
+    ["scans", "list[Scan]", "Oldest first."],
+  ] },
+  ParcelStatus: { kind: "enum", doc: "The steps of a delivery.", values: [["sent", "Left the shop."], ["home", "At the door."]] },
+  Scan: { doc: "One reading of the label.", fields: [["place", "str | None", "Empty when the van has no signal."]] },
+};
+
+function drawIcons(find) {
+  const names = iconNames().filter(n => n.includes(find));
+  document.getElementById("icon-count").textContent = `${names.length} of ${iconNames().length}. Click one to copy its call.`;
+  document.getElementById("icon-sheet").innerHTML = iconNames.groups.map(g => {
+    const own = iconNames(g).filter(n => names.includes(n));
+    return own.length ? `<h2 class="gal-group">${g}</h2><div class="gal-icons">${own.map(n => `<button type="button" data-icon="${n}">${icon(n, { size: 24 })}<span>${n}</span></button>`).join("")}</div>` : "";
+  }).join("");
+}
+
+const build = {
+icons() {
+  drawIcons("");
+  document.getElementById("icon-find").addEventListener("input", e => drawIcons(e.target.value.trim().toLowerCase()));
+  document.getElementById("icon-sheet").addEventListener("click", async e => {
+    const b = e.target.closest("[data-icon]");
+    if (!b) return;
+    const call = `icon("${b.dataset.icon}")`;
+    UI.toast(await UI.copyText(call) ? `Copied ${call}` : call);
+  });
+},
+diagrams() {
+  {
+    const d = diagrams.flow(document.getElementById("order-flow"), {
+      label: "How the shop handles an order",
+      nodes: [
+        { id: "cart", label: "Cart", icon: "cart" },
+        { id: "order", label: "Create order", sub: "POST /orders", icon: "server" },
+        { id: "pay", label: "Take payment", icon: "card" },
+        { id: "stock", label: "Reserve stock", icon: "box" },
+        { id: "ship", label: "Ship parcel", icon: "truck" },
+      ],
+      edges: [
+        { from: "cart", to: "order" },
+        { from: "order", to: "pay" },
+        { from: "order", to: "stock" },
+        { from: "pay", to: "ship" },
+        { from: "stock", to: "ship" },
+      ],
+      onSelect: (id) => d.light([id]),
+    });
+    d.light(["cart", "order", "pay", "ship"]);
+  }
+  {
+    const fields = diagrams.tree(document.getElementById("delivery-fields"), {
+      label: "Which delivery questions the form asks",
+      nodes: [
+        { id: "method", label: "Delivery method", sub: "method", state: "done", tag: "required" },
+        { id: "address", parent: "method", edge: "is Courier", label: "Address", state: "warn", tag: "required" },
+        { id: "door", parent: "address", edge: "is a flat", label: "Door code", state: "pending", tag: "optional" },
+        { id: "store", parent: "method", edge: "is Pick up", label: "Store", state: "off", tag: "hidden" },
+      ],
+    });
+    fields.setState("address", "done");
+  }
+  {
+    const calls = diagrams.sequence(document.getElementById("loan-calls"), {
+      label: "A reader borrows a book",
+      actors: [
+        { id: "reader", label: "Reader", icon: "user" },
+        { id: "site", label: "Library site", icon: "browser" },
+        { id: "loans", label: "Loans", icon: "database" },
+      ],
+      messages: [
+        { from: "reader", to: "site", label: "Borrow this book" },
+        { from: "site", to: "loans", label: "Create a loan", sub: "POST /loans" },
+        { from: "loans", to: "site", label: "Due date", reply: true },
+        { from: "site", to: "reader", label: "Show the due date", reply: true },
+      ],
+    });
+    calls.light([2]);
+  }
+  {
+    const system = diagrams.layers(document.getElementById("shop-layers"), {
+      label: "Parts of the shop",
+      layers: [
+        { id: "web", label: "Browser", icon: "browser", link: "JSON over HTTPS", items: [{ id: "list", label: "Catalog" }, { id: "checkout", label: "Checkout" }] },
+        { id: "api", label: "API", icon: "server", link: "SQL", items: [{ id: "orders", label: "Orders" }, { id: "prices", label: "Prices" }] },
+        { id: "data", label: "Storage", icon: "database", items: ["Postgres", "Files"] },
+      ],
+    });
+    system.light(["checkout", "orders", "Postgres"]);
+  }
+  {
+    const parcel = diagrams.states(document.getElementById("parcel-states"), {
+      label: "Statuses of a parcel",
+      current: "created",
+      nodes: [
+        { id: "created", label: "Created" },
+        { id: "moving", label: "On the way", icon: "truck" },
+        { id: "door", label: "At the door", icon: "home" },
+        { id: "done", label: "Delivered", icon: "check", end: true },
+      ],
+      edges: [
+        { from: "created", to: "moving", label: "pick up" },
+        { from: "moving", to: "door", label: "arrive" },
+        { from: "door", to: "moving", label: "nobody home" },
+        { from: "door", to: "done", label: "sign" },
+      ],
+    });
+    parcel.go("moving");
+  }
+  {
+    const trip = diagrams.timeline(document.getElementById("parcel-trip"), {
+      label: "Where the parcel is",
+      steps: [
+        { id: "placed", label: "Order placed", when: "Mon 09:12", state: "done" },
+        { id: "packed", label: "Packed", when: "Mon 14:40", state: "done", note: "2 boxes" },
+        { id: "depot", label: "At the depot", when: "Tue 06:05", state: "current" },
+        { id: "home", label: "Delivered" },
+      ],
+    });
+    trip.go("home");
+  }
+  {
+    const refund = diagrams.swimlanes(document.getElementById("refund-lanes"), {
+      label: "Who does what in a refund",
+      lanes: [
+        { id: "customer", label: "Customer", icon: "user" },
+        { id: "support", label: "Support", icon: "chat" },
+        { id: "finance", label: "Finance", icon: "money" },
+      ],
+      nodes: [
+        { id: "ask", lane: "customer", label: "Ask for a refund" },
+        { id: "check", lane: "support", label: "Check the order" },
+        { id: "send", lane: "finance", label: "Send the money" },
+        { id: "get", lane: "customer", label: "Get the money" },
+      ],
+      edges: [
+        { from: "ask", to: "check" },
+        { from: "check", to: "send", label: "approved" },
+        { from: "send", to: "get" },
+      ],
+    });
+    refund.light(["check", "send"]);
+  }
+  {
+    const change = diagrams.compare(document.getElementById("mail-change"), {
+      label: "Order mail before and after the queue",
+      before: {
+        nodes: [{ id: "orders", label: "Orders", icon: "receipt" }, { id: "mail", label: "Mail", icon: "mail" }],
+        edges: [{ from: "orders", to: "mail" }],
+      },
+      after: {
+        title: "With a queue",
+        nodes: [{ id: "orders", label: "Orders", icon: "receipt" }, { id: "queue", label: "Queue", icon: "queue" }, { id: "mail", label: "Mail", icon: "mail" }],
+        edges: [{ from: "orders", to: "queue" }, { from: "queue", to: "mail" }],
+      },
+    });
+  }
+},
+components() {
+  {
+    const tabs = UI.tabs("#order-tabs", {
+      label: "Order views",
+      items: [
+        { id: "items", label: "Items", count: 3, icon: UI.icon("search"), text: "Two books and a lamp." },
+        { id: "parcel", label: "Parcel", hint: "in transit", html: "<p>Left the depot at <b>09:20</b>.</p>" }
+      ],
+      onChange: () => {}
+    });
+  }
+  {
+    UI.tabs("#help-tabs", { look: "side", label: "Help", items: [
+      { id: "loan", label: "Borrow a book", text: "Take it to the desk." },
+      { id: "late", label: "Late returns", count: 2, text: "Pay online or at the desk." }
+    ] });
+  }
+  {
+    UI.choice("#example", {
+      label: "Example order",
+      value: "gift",
+      items: [
+        { id: "plain", label: "Plain order", hint: "one item" },
+        { id: "gift", label: "Gift order", hint: "two addresses" }
+      ],
+      onChange: () => {}
+    });
+  }
+  {
+    UI.stepper("#walk", {
+      label: "Order steps",
+      steps: [
+        { title: "Order", text: "The shop stores the cart." },
+        { title: "Pack", text: "The warehouse prints a label." },
+        { title: "Ship", text: "The courier scans the parcel." }
+      ],
+      onChange: () => {}
+    });
+  }
+  {
+    UI.field("#locker", { state: "hidden", text: "Shows when the delivery goes to a locker." });
+  }
+  {
+    const load = UI.progress("#load", { label: "Parcels sorted", value: 32, max: 80, format: (v, max) => `${v} of ${max}` });
+    load.set(60, "ok");
+    const hold = UI.countdown("#hold", { label: "The shop holds the cart", ms: 5000, start: true, onDone: () => UI.toast("The cart expired") });
+  }
+  {
+    UI.code("#src", {
+      path: "shop/pricing.py",
+      note: "lines 12 to 15",
+      start: 12,
+      code: "def total(cart):\n    # Shipping is free above 50\n    fee = 0 if cart.sum > 50 else 4.9\n    return cart.sum + fee",
+      lit: ["fee", { text: "50", tone: "warn", ref: "limit" }],
+      mark: [14],
+      notes: { 14: "The limit comes from the settings table." },
+      comment: "#",
+      copy: true
+    });
+  }
+  {
+    UI.diff("#change", {
+      path: "shop/shipping.yml",
+      before: "country: ES\nfree_above: 50\nfee: 4.90\n",
+      after: "country: ES\nfree_above: 40\nfee: 4.90\npickup: true\n",
+      split: true
+    });
+  }
+  {
+    const req = UI.json("#req", {
+      path: "POST /orders",
+      note: "request",
+      data: { id: "PX-2041", items: [{ sku: "LAMP", qty: 1 }], ship: { city: "Porto", express: false } },
+      lit: ["ship.city", "sku"],
+      open: 2
+    });
+  }
+  {
+    UI.from("#label-from", {
+      title: "Where each part comes from",
+      scope: "#label-figure",
+      key: "links to an entry in this list",
+      items: [
+        { name: "PX-2041", text: "parcel number", source: "the label printer", ref: "id" },
+        { name: "Porto", text: "delivery city", source: "the order form", ref: "city" }
+      ]
+    });
+  }
+  {
+    document.getElementById("del").addEventListener("click", async () => {
+      const answer = await UI.dialog({
+        title: "Delete order PX-2041?",
+        text: "The shop refunds the buyer today.",
+        actions: [{ label: "Keep", value: "no" }, { label: "Delete", value: "yes", kind: "danger" }]
+      }).result;
+      if (answer === "yes") UI.toast("Order deleted", { tone: "ok", action: { label: "Undo", onClick: () => UI.toast("Order restored") } });
+    });
+  }
+  {
+    UI.table("#orders", {
+      label: "Orders",
+      filter: "Filter orders",
+      facet: "status",
+      sort: { key: "total", dir: "desc" },
+      columns: [
+        { key: "id", label: "Order", mono: true },
+        { key: "buyer", label: "Buyer" },
+        { key: "status", label: "Status", html: r => `<span class="ui-tag" data-tone="${r.status === "Late" ? "warn" : "ok"}">${UI.esc(r.status)}</span>` },
+        { key: "total", label: "Total", align: "right", format: v => v.toFixed(2) }
+      ],
+      rows: [
+        { id: "PX-2041", buyer: "Ana Reyes", status: "Delivered", total: 48.5, note: "Left with a neighbor." },
+        { id: "PX-2042", buyer: "Tom Okafor", status: "Late", total: 120, note: "The van broke down." }
+      ],
+      expand: r => UI.esc(r.note)
+    });
+  }
+  {
+    document.getElementById("team").innerHTML = UI.avatar("Ana Reyes") + UI.avatar("Tom Okafor", { tone: "accent" });
+  }
+},
+mockups() {
+  const cap = "This is a drawing. The orders are invented.";
+  const SAMPLES = {
+  sheet: { file: "parcel-orders.xlsx", cols: { A: "Order", B: "Customer", D: "Parcel status", G: "Weight kg", H: "Total" }, widths: { B: 190, D: 220 }, headRow: 1,
+    rows: { 41: ["SO-1041", "Mara Finch", "Waiting for pickup", 1.2, { v: "84.00", f: "=G41*70" }], 42: ["SO-1042", "Ivo Brandt", "On the van", 3.4, 238], 43: ["SO-1043", "Lena Osei", "Returned: nobody was home, and the neighbor did not answer the door on either try", 0.8, 56], 44: ["SO-1044", "Tom Vale", "Delivered", 2, 140] }, lit: 43, tabs: ["Orders", "Couriers", "Returns", "Price list"], tab: "Orders", caption: "This is a drawing of `parcel-orders.xlsx`. The rows are invented. Click a cell to read all of it." },
+  browser: { tabs: [{ title: "Track parcel", url: "https://parcels.example/track/PX-204", content: [{ h: "Parcel PX-204" }, { note: "The courier is 4 stops away.", tone: "ok" }, { list: [{ title: "On the van", note: "Depot North", value: "08:12", lit: true }, { title: "Sorted", note: "Hub 3", value: "02:40" }] }, { fields: [["To", "12 Mill Lane", 4], ["Weight", "3.4 kg", 2]] }, { buttons: ["Change delivery", "Get help"] }] }, { title: "Shop", url: "https://shop.example/lamps", content: [{ h: "Lamps" }, { cards: [{ title: "Desk lamp", note: "In stock", value: "$38", image: "Desk lamp" }, { title: "Floor lamp", value: "$92", image: "Floor lamp", lit: true }, { title: "Clip lamp", value: "$19", image: "Clip lamp" }] }] }], caption: cap },
+  terminal: { title: "parcel-tracker", type: true, lines: [{ cmd: "tracker sync --since yesterday" }, "Read 412 parcels\nWrote 409 rows", { err: "3 parcels have no address: PX-118, PX-190, PX-204", lit: true }, { cmd: "tracker show PX-204" }, { out: "status   on_the_van\nstops    4", tone: "ok" }], caption: cap },
+  code: { title: "parcel-tracker", files: [{ path: "src/orders/total.py", code: "from orders.models import Order\n\n\ndef total(order: Order) -> int:\n    # Prices are in cents\n    goods = sum(line.price * line.count for line in order.lines)\n    if goods > 5000:\n        return goods\n    return goods + 499  \n\nLABEL = \"free over $50\"\n", lit: [7, "8-9"], notes: { 7: "free delivery starts here" } }, { path: "src/orders/models.py", code: "class Order:\n    lines: list\n" }, { path: "src/web/cart.js", code: "export function cart(id) {\n  return fetch(`/cart/${id}`); // no cache\n}", tag: ["M", "warn"] }, { path: "README.md" }], caption: cap },
+  database: { title: "shop database", tables: [{ name: "orders", rows: "12.4k" }, { name: "customers", rows: "3.1k" }, "parcels"], table: "orders", sql: "SELECT id, customer, status, total_cents, shipped_at\nFROM orders WHERE status = 'returned' LIMIT 3;", head: [["id", "int"], ["customer", "text"], ["status", "text"], ["total_cents", "int"], ["shipped_at", "timestamp"]], rows: [[1041, "Mara Finch", "returned", 8400, null], [1043, "Lena Osei", "returned", 5600, "2030-03-04 08:12"], [1050, "Tom Vale", "returned", 14000, "2030-03-05 10:01"]], lit: [2, "1:shipped_at"], status: "3 rows, 12 ms", caption: cap },
+  api: { method: "PATCH", url: "https://api.shop.example/orders/1043", headers: { "Content-Type": "application/json", Authorization: "Bearer <your token>" }, body: { status: "returned", reason: "nobody home" }, status: 422, statusText: "Unprocessable Content", time: "38 ms", size: "212 B", responseHeaders: { "Content-Type": "application/json" }, response: { error: "reason is not in the list", allowed: ["refused", "no_answer", "damaged"], order: 1043 }, lit: "2", caption: cap },
+  chat: { title: "Shop team", channels: ["orders", "couriers", "random"], channel: "orders", topic: "Questions about orders", messages: [{ who: "Lena Osei", time: "09:14", text: "Order **SO-1043** shows as returned, but the customer has it.", replies: [{ who: "Tom Vale", time: "09:20", text: "The courier scanned the wrong label. I will fix the status.", lit: true }] }, { who: "Deploy helper", app: true, time: "09:41", text: "Release 214 is live.", code: "orders-api  214  healthy" , reactions: [["thanks", 3]] }], caption: cap },
+  email: { from: "Parcel Tracker <hello@parcels.example>", to: "Mara Finch <mara@mail.example>", date: "4 March 2030, 08:12", subject: "Your parcel arrives today", inbox: [{ from: "Parcel Tracker", time: "08:12", subject: "Your parcel arrives today", on: true }, { from: "City Library", time: "Mon", subject: "Two books are due on Friday", lit: true }], body: ["Hello Mara,", { p: "Your parcel PX-204 is on the van. It arrives between **13:00 and 15:00**.", lit: true }, { buttons: "Track parcel" }], attachments: [["label.pdf", "84 KB"]], caption: cap },
+  board: { title: "Library app", lit: "LIB-12", columns: [{ title: "To do", cards: [{ id: "LIB-14", title: "Show the due date on the shelf page", tags: ["Web"], who: "Ana Ruiz" }, { id: "LIB-15", title: "Print the card again", tags: ["Desk"] }] }, { title: "In progress", tone: "warn", cards: [{ id: "LIB-12", title: "Send a reminder two days before the due date", tags: [["Late", "crit"], "Email"], who: "Ben Ito" }] }, { title: "In review", tone: "accent", cards: [] }, { title: "Done", tone: "ok", count: 31, cards: [{ id: "LIB-9", title: "Search by author", who: "Ana Ruiz" }] }], caption: cap },
+  phone: { title: "Parcel PX-204", back: true, tabs: ["Parcels", "Send", "Account"], content: [{ note: "Arrives today, 13:00 to 15:00", tone: "accent" }, { list: [{ title: "On the van", note: "4 stops away", value: "08:12", lit: true }, { title: "Sorted", value: "02:40" }, { title: "Picked up", value: "18:05" }] }, { fields: [["Leave it with", "Neighbor at 14"]] }, { buttons: ["Change delivery", "Call courier"] }], caption: cap },
+  paper: { file: "return-form.pdf", page: 1, pages: 2, title: "Parcel return form", code: "Form R-7", content: [{ h: "1. Sender" }, { fields: [["Name", "Lena Osei", 4], ["Order", "SO-1043", 2], ["Address", "12 Mill Lane, Northport", 6]] }, { h: "2. Reason" }, { checks: [["Damaged", false], ["Wrong size", true, true], ["Changed my mind", false]] }, { table: { head: ["Item", "Count", "Price"], rows: [["Desk lamp", 1, "$38.00"], ["Bulb", 2, "$6.00"]], lit: 1 } }, { sign: [["Signature", "L. Osei"], ["Date", "4 March 2030"]] }], footer: "Put this page in the parcel.", caption: cap },
+  log: { title: "orders-api", query: "service = orders-api", lines: [["08:12:04.118", "info", "http", "PATCH /orders/1043 started"], ["08:12:04.131", "debug", "db", "UPDATE orders took 9 ms"], ["08:12:04.140", "warn", "rules", "reason is not in the list", ], { time: "08:12:04.151", level: "error", source: "http", text: "PATCH /orders/1043 answered 422", detail: "allowed: refused, no_answer, damaged" }, ["08:12:09.002", "info", "http", "GET /orders/1043 answered 200"]], lit: 4, caption: cap },
+  calendar: { title: "Library desk", days: ["Mon 4", "Tue 5", "Wed 6", "Thu 7", "Fri 8"], today: "Wed 6", events: [{ day: "Mon 4", start: "09:00", end: "10:30", title: "Story hour" }, { day: "Wed 6", start: "10:00", end: "12:00", title: "Book sale", tone: "ok", lit: true }, { day: "Wed 6", start: "11:00", end: "12:30", title: "Desk training" }, { day: "Wed 6", start: "14:00", end: "14:30", title: "Stock call" }, { day: "Fri 8", start: "15:00", end: "17:00", title: "Late returns count", tone: "warn" }], caption: cap },
+  diff: { title: "Give free delivery from $50", id: "!214", state: ["Open", "ok"], author: "Ben Ito", from: "free-delivery", into: "main", checks: [["Tests passed", "ok"], ["Lint failed", "crit"]], files: [{ path: "src/orders/total.py", diff: "@@ -4,5 +4,6 @@ def total(order)\n     goods = sum(line.price for line in order.lines)\n-    return goods + 499\n+    if goods > 5000:\n+        return goods\n+    return goods + 499\n ", lit: 5, comments: [{ line: 5, who: "Ana Ruiz", time: "10:02", text: "An order of exactly $50 still pays. Use `>=`.", state: ["Open", "warn"] }] }], caption: cap },
+  settings: { nav: ["Profile", "Delivery", "Alerts"], page: "Delivery", groups: [{ title: "Home delivery", rows: [{ label: "Leave with a neighbor", note: "The courier asks at the next door.", kind: "switch", value: true, lit: true }, { label: "Delivery window", kind: "select", options: ["Morning", "Afternoon", "Evening"], value: "Afternoon" }, { label: "Alerts", kind: "choice", options: ["Email", "Text", "None"], value: "Text" }, { label: "Address", kind: "text", value: "12 Mill Lane" }] }], buttons: ["Save", "Cancel"], caption: cap },
+  };
+  for (const kind in SAMPLES) Mock[kind]("#mock-" + kind, SAMPLES[kind]);
+},
+patterns() {
+  {
+    Pattern.follow(document.getElementById("follow"), {
+      label: "Follow one order",
+      pickLabel: "Order",
+      items: [
+        { id: "mug", label: "Blue mug", kind: "in stock", about: "Ana orders a mug that sits on the shelf.", sku: "MUG-04", price: 12,
+          state: { qty: 2 }, path: ["cart", "order", "stock", "parcel", "email"] },
+        { id: "lamp", label: "Desk lamp", kind: "made to order", about: "Ben orders a lamp that the workshop must build first.", sku: "LMP-11", price: 80,
+          state: { qty: 1 }, path: ["cart", "order", "workshop", "parcel", "email"] },
+      ],
+      stations: [
+        { id: "cart", name: "Cart", icon: icon("cart"), text: "The buyer picks an amount. Change it, then go on.",
+          body: (item, ctx) => Pattern.field({ id: "qty", label: item.label, options: [1, 2, 3] }, ctx.state.qty),
+          from: item => [[item.sku, "from the product page"]] },
+        { id: "order", name: "Order", icon: icon("receipt"), text: "The shop turns the cart into an order and fixes the price.",
+          body: (item, ctx) => Pattern.file({ path: "order 1042", note: "JSON", code: `{\n  "sku": "«${item.sku}»",\n  "qty": «${ctx.state.qty}»,\n  "total": ${item.price * ctx.state.qty}\n}` }),
+          from: (item, ctx) => [["qty", "from the cart"], ["total", `the shop computes ${item.price} x ${ctx.state.qty}`]] },
+        { id: "stock", name: "Stock", tag: "on the shelf", icon: icon("box"), text: "The stock service holds the items for 30 minutes.",
+          body: (item, ctx) => Pattern.rows([["Shelf", "B7"], ["Held", `«${ctx.state.qty}»`, "ok"]]),
+          from: () => [["Held", "`qty` of the order"]] },
+        { id: "workshop", name: "Workshop", lane: 1, tag: "build first", icon: icon("gear"), text: "The workshop builds the item, which takes 4 days.",
+          body: (item, ctx) => Pattern.rows([["To build", `«${ctx.state.qty}»`], ["Ready", "in 4 days", "warn"]]),
+          from: () => [["To build", "`qty` of the order"]] },
+        { id: "parcel", name: "Parcel", icon: icon("package"), text: "A packer prints the label and closes the box.",
+          body: (item, ctx) => Pattern.rows([["Contents", `«${ctx.state.qty} x ${item.sku}»`], ["Tracking", "PX 88 201"]]),
+          from: () => [["Contents", "from the order"], ["Tracking", "the carrier gives this number"]] },
+        { id: "email", name: "Email", icon: icon("mail"), text: "The buyer gets the tracking number.",
+          body: () => Pattern.file({ path: "To the buyer", code: "Your parcel is on its way.\nTrack it with «PX 88 201»." }),
+          from: () => [["PX 88 201", "from the parcel"]] },
+      ],
+      links: [["cart", "order"], ["order", "stock"], ["order", "workshop"], ["stock", "parcel"], ["workshop", "parcel"], ["parcel", "email"]],
+      station: "order",
+      minHeight: 220,
+      note: "This demo leaves out payment. Order numbers are samples.",
+    });
+  }
+  {
+    Pattern.playground(document.getElementById("playground"), {
+      label: "Delivery form",
+      fields: [
+        { id: "method", label: "Delivery", type: "choice", options: [["home", "Home"], ["locker", "Locker"], ["shop", "Shop pickup"]], required: true },
+        { id: "street", label: "Street", type: "text", required: true, when: { op: "eq", field: "method", value: "home" } },
+        { id: "floor", label: "Floor", type: "number", when: { op: "exists", field: "street" } },
+        { id: "lift", label: "Is there a lift?", type: "yesno", when: { op: "gt", field: "floor", value: 2 },
+          required: { op: "gt", field: "weight", value: 20 } },
+        { id: "locker", label: "Locker size", type: "choice", options: ["Small", "Large"], required: true, when: { op: "eq", field: "method", value: "locker" } },
+        { id: "weight", label: "Weight", type: "number", unit: "kg", required: true },
+        { id: "helper", label: "Second driver", type: "yesno",
+          when: { op: "and", args: [{ op: "ne", field: "method", value: "shop" }, { op: "or", args: [{ op: "gt", field: "weight", value: 30 }, { op: "eq", field: "lift", value: "no" }] }] } },
+      ],
+      answers: { method: "home", street: "12 Hill Road", floor: 4, weight: 24 },
+      selected: "helper",
+      hidden: "clear",
+      note: "This demo has 7 of the form's fields. An answer clears when its field hides.",
+    });
+  }
+  {
+    const columns = [
+      { id: "cover", title: "cover", code: "{ column: «cover», width: 40 }", label: "Cover" },
+      { id: "title", title: "title", code: "{ column: «title», sort: true }", label: "Title" },
+      { id: "due", title: "due", code: "{ column: «due_on», format: date }", label: "Due" },
+    ];
+    const cells = { cover: "Blue cloth", title: "Birds of the Coast", due: "14 March" };
+    Pattern.linked(document.getElementById("linked"), {
+      label: "Loan list",
+      panes: [
+        { title: "Record", note: "One loan in the library", items: [
+          { id: "cover", title: "Cover", meta: "`cover`, text" },
+          { id: "title", title: "Title", meta: "`title`, text" },
+          { id: "due", title: "Due date", meta: "`due_on`, date" },
+          { id: "fine", title: "Fine", meta: "`fine_cents`, number" }] },
+        { title: "List settings", note: "Turn a line off, or move it", edit: true, width: 1.4, items: columns },
+        { title: "On screen", note: "What the reader sees", empty: "The list does not show this",
+          items: ({ active }) => active.map(c => ({ id: c.id, title: c.label, meta: cells[c.id] })) },
+      ],
+      selected: "due",
+      note: "The real list has 9 columns. This shows 3.",
+    });
+  }
+  {
+    Pattern.simulate(document.getElementById("simulate"), {
+      label: "Save an address",
+      title: "Address form",
+      fields: [
+        { id: "city", label: "City", type: "text", value: "Porto" },
+        { id: "gate", label: "Gate code", type: "text", value: "4471" },
+      ],
+      before: { gate: "2210" },
+      debounce: 800,
+      slow: 5,
+      stages: [
+        { id: "diff", name: "Find changes", ms: 200, body: c => Pattern.rows(c.changes.length ? c.changes.map(x => [x.label, `${x.from} to «${x.to}»`]) : [["Changes", "none"]]) },
+        { id: "send", name: "Request", ms: 600, body: c => Pattern.file({ path: "PATCH /address/7", code: `{\n${c.changes.map(x => `  "${x.id}": "«${x.to}»"`).join(",\n")}\n}` }) },
+        { id: "store", name: "Address book", ms: 300,
+          idle: c => Pattern.rows([["City", c.stored.city], ["Gate code", c.stored.gate]]),
+          body: (c, status) => { const v = status === "done" ? c.values : c.stored; return Pattern.rows([["City", v.city], ["Gate code", v.gate]]); } },
+      ],
+      refusals: [{ id: "locked", label: "Refuse", at: "store", message: "The parcel already left, so the address is locked.", back: "The address did not change. Your text stays in the form." }],
+      note: "The 800 ms wait is real. The other times are samples.",
+    });
+  }
+  {
+    const receipt = (rows, total) => Pattern.rows(rows.concat([["Total", total]]));
+    Pattern.compare(document.getElementById("compare"), {
+      label: "Receipt",
+      mode: "switch",
+      before: { label: "Before", html: receipt([["Blue mug", "12.00"], ["Shipping", "4.90"]], "16.90") },
+      after: { label: "After", html: receipt([["Blue mug", "12.00"], ["Shipping", "«0.00»"]], "«12.00»") },
+      changes: ["Orders over 10.00 ship free.", "The shipping line stays, so the buyer sees the saving."],
+    });
+  }
+  {
+    const shelf = f => `<svg viewBox="0 0 600 120" style="display:block;width:100%;max-width:640px;margin:auto" role="img" aria-label="${f.free} of 6 lockers free">` +
+      [0, 1, 2, 3, 4, 5].map(i => `<rect x="${i * 100 + 6}" y="10" width="88" height="100" rx="8" fill="${f.used.includes(i) ? "var(--accent-soft)" : "none"}" stroke="${f.used.includes(i) ? "var(--accent)" : "var(--line-strong)"}"/>`).join("") + "</svg>";
+    Pattern.scrubber(document.getElementById("scrubber"), {
+      label: "Lockers over one day",
+      rangeLabel: "Time of day",
+      frames: [
+        { at: "08:00", label: "Empty", used: [], free: 6, text: "The driver has not arrived." },
+        { at: "09:30", label: "Drop", used: [0, 1, 2, 3], free: 2, text: "The driver leaves 4 parcels." },
+        { at: "12:15", label: "Pickup", used: [1, 3], free: 4, text: "Two people collect at lunch." },
+        { at: "17:40", label: "Second drop", used: [0, 1, 2, 3, 4, 5], free: 0, text: "Four more parcels fill the wall." },
+        { at: "20:00", label: "Evening", used: [4], free: 5, text: "One parcel stays overnight." },
+      ],
+      start: 1,
+      every: 1400,
+      render: f => shelf(f),
+    });
+  }
+  {
+    Pattern.whatif(document.getElementById("whatif"), {
+      label: "Shipping price",
+      inputs: [
+        { id: "weight", label: "Weight", min: 1, max: 30, step: 1, value: 8, unit: "kg" },
+        { id: "distance", label: "Distance", min: 10, max: 800, step: 10, value: 240, unit: "km" },
+      ],
+      compute: v => { const price = 4 + v.weight * 0.6 + v.distance * 0.02; return { price, perKg: price / v.weight }; },
+      formula: "price = 4 + weight x 0.6 + distance x 0.02",
+      outputs: [
+        { id: "price", label: "Price", format: n => n.toFixed(2), tone: n => n > 20 ? "warn" : "" },
+        { id: "perKg", label: "Price per kg", format: n => n.toFixed(2) },
+      ],
+      chart: { x: "weight", y: "price", limit: { value: 20, label: "manager approves above 20" } },
+      presets: [{ label: "Letter box", values: { weight: 1, distance: 40 } }, { label: "Heavy, far", values: { weight: 28, distance: 700 } }],
+      note: "The formula is a sample.",
+    });
+  }
+  {
+    Pattern.reveal(document.getElementById("reveal"), {
+      label: "Library questions",
+      questions: [
+        { ask: "A reader returns a book 3 days late. What does the library charge?", options: ["Nothing", "One fee", "Three daily fees"], answer: 0, why: "The first 5 late days are free." },
+        { ask: "How many of 100 loans come back late?", min: 0, max: 100, step: 1, unit: "loans", answer: 18, within: 4, why: "Most people renew online before the date." },
+      ],
+    });
+  }
+  {
+    Pattern.annotate(document.getElementById("annotate"), {
+      label: "Parcel label",
+      figure: `<svg viewBox="0 0 520 260" width="100%" role="img" aria-label="A parcel label" font-family="var(--sans)">
+        <rect x="1" y="1" width="518" height="258" rx="10" fill="var(--panel)" stroke="var(--line-strong)"/>
+        <g id="lb-to"><rect x="24" y="24" width="250" height="84" fill="transparent"/><text x="32" y="52" font-size="18" fill="var(--ink)">Ana Reis</text><text x="32" y="80" font-size="16" fill="var(--muted)">12 Hill Road, Porto</text></g>
+        <g id="lb-zone"><rect x="396" y="24" width="98" height="70" rx="6" fill="none" stroke="var(--line-strong)"/><text x="445" y="70" font-size="30" text-anchor="middle" fill="var(--ink)">N4</text></g>
+        <g id="lb-code">${Array.from({ length: 44 }, (_, i) => `<rect x="${32 + i * 10.4}" y="150" width="${i % 3 ? 3 : 6}" height="80" fill="var(--ink)"/>`).join("")}</g></svg>`,
+      marks: [
+        { at: "#lb-to", title: "Address", text: "The driver reads this at the door." },
+        { at: "#lb-zone", title: "Zone", text: "The depot sorts by zone before it reads the street." },
+        { at: "#lb-code", title: "Barcode", text: "Every scan of this code adds one tracking event." },
+      ],
+    });
+  }
+  {
+    Pattern.zoom(document.getElementById("zoom"), {
+      label: "The shop",
+      root: { id: "shop", label: "Shop", text: "Four services run the shop.", children: [
+        { id: "web", label: "Store front", text: "Pages the buyer sees.", to: "orders", children: [
+          { id: "search", label: "Search", text: "Finds products by name.", html: () => Pattern.rows([["Index refresh", "every 5 minutes"], ["Results per page", "24"]]) },
+          { id: "cart", label: "Cart", text: "Holds items until checkout." }] },
+        { id: "orders", label: "Orders", text: "Owns every order and its state.", to: ["stock", "mail"], children: [
+          { id: "price", label: "Pricing", text: "Adds discounts and tax." },
+          { id: "state", label: "State", text: "Moves an order from paid to sent.", html: () => Pattern.file({ path: "states", code: "new -> paid -> packed -> sent" }) }] },
+        { id: "stock", label: "Stock", text: "Counts what is on the shelves." },
+        { id: "mail", label: "Mail", text: "Sends the buyer updates." },
+      ] },
+      note: "This leaves out the admin pages.",
+    });
+  }
+},
+parts() {
+  renderTree(document.getElementById("tree"), [{ t: "Parcel" }]);
+  renderTreemap(document.getElementById("treemap"), {
+    root: { label: "Depot", items: [
+      { key: "Sorting", label: "Sorting", doc: "Belts and scanners.", items: [{ name: "Belt A", n: 40, d: "Small parcels" }, { name: "Belt B", n: 26, d: "Large parcels" }, { name: "Hand desk", n: 9, d: "Odd shapes" }] },
+      { key: "Vans", label: "Vans", doc: "The daily routes.", items: [{ name: "North", n: 22, d: "9 stops" }, { name: "Harbor", n: 18, d: "7 stops" }] },
+    ] },
+    sizes: [{ id: "n", label: "Parcels", value: l => l.n, note: "parcels" }],
+    colors: [{ id: "group", label: "Group" }],
+    unit: ["place", "places"], leafLine: l => `${l.n} parcels`, height: "360px",
+  });
+},
+};
+
+function buildView() {
+  const view = document.querySelector(".view:not([hidden])").id.slice(2);
+  if (!build[view]) return;
+  build[view]();
+  delete build[view];
+  if (location.hash.slice(1) !== view) show(location.hash.slice(1));
+}
+window.addEventListener("hashchange", buildView);
+buildView();
+</script>
+</body>
+</html>

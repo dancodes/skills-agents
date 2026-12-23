@@ -12,7 +12,8 @@ Every interface page has two tabs over one `TYPES` object:
   down to the last level. It opens at depth 2. Click a box to zoom in; the
   breadcrumb and Esc go back out. The mouse back and forward buttons (and
   Alt+Left / Alt+Right) step through every zoom, type and field the reader
-  opened. A side panel shows the selected class.
+  opened. Tab and Enter work on the boxes. The map takes these keys and
+  buttons only while the focus or the pointer is in it. A side panel shows the selected class.
 - **Tree.** The same types as expandable rows (`tree.js`).
 
 ## Page layout
@@ -23,8 +24,8 @@ Top to bottom, nothing else:
    `<Name> Interface` when the scope is not a ticket. The mono sub line has
    the branch or path, the change id in `<b>`, `<n> new classes` (count it
    from `TYPES` in the script, never by hand) and `box size = fields held`.
-   Right of the title: the Light / Dark and Name style switches. Below, on
-   their own full-width row: the tabs `Boxes` / `Tree` (`data-view="boxes"` /
+   Right of the title: the Dark / Light and Name style switches. Below, on
+   their own row: the tabs `Boxes` / `Tree` (`data-view="boxes"` /
    `data-view="tree"`).
 2. **Rules strip** (`.rules`, four cells), only in the Boxes view. The
    cells, in this order:
@@ -40,21 +41,15 @@ Top to bottom, nothing else:
    `Open one more level` button (`.btn`, calls `openLevel`), then
    `<div class="pane-b" id="tree">`.
 
-Page CSS under `/* page */` is only:
+Page CSS under `/* page */` is only `.app { padding-bottom: 0; }`. The stage
+measures the space above it and fills the rest of the window, with a minimum
+of 430px. Keep the rules strip to five lines or fewer, so that the page does
+not scroll at 1280×760.
 
-```css
-.app { padding-bottom: 0; }
-#v-boxes { --stage-top: 239px; }
-```
+## Script
 
-`--stage-top` is the space above the stage plus 12px. Use 239px with a
-one-line sub title and a rules strip whose lines wrap to three or fewer.
-Raise it if the 1280×760 check scrolls.
-
-## Script order
-
-Paste these in this order in one `<script>`: base.html's script, then
-`TYPES`, then `tree.js`, then `boxes.js`, then the glue. Put every class name
+Write `<!-- use: boxes -->`; it brings `tree` with it. The page script holds
+`TYPES`, then the glue that calls `renderBoxes` and `renderTree`. Put every class name
 in `CHIP_ORDER`, roots first, then each class the first time a root reaches
 it, then externals. Reuse the order of an older page for names it already has.
 
@@ -88,6 +83,9 @@ Name: {
   the code does, and say so in the report to the user.
 
 ## renderBoxes options
+
+`boxes.js` has one global, `renderBoxes(el, options)`. It returns
+`{ openType(name), zoomTo(crumbIndex), goBack(), goForward() }`.
 
 ```js
 renderBoxes(document.getElementById("boxes"), {
@@ -134,8 +132,8 @@ renderTree(treeEl, [{ sep: "order/invoice_report/input.py" }, { t: "InvoiceRepor
 
 ## Check
 
-At 1280×760 in light mode: the page does not scroll in either direction,
+At 1280×760 in dark mode: the page does not scroll in either direction,
 zooming into the biggest root works, mouse back and forward retrace it,
 clicking a cell highlights its row in
 the side panel, the Tree tab opens, and the console has no errors. Then
-switch to dark mode once and check that box labels still read.
+switch to light mode once and check that box labels still read.

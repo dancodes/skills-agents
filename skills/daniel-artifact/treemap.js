@@ -1,54 +1,61 @@
 document.head.insertAdjacentHTML("beforeend", `<style>
 .tm-pane { display: grid; min-width: 0; }
-.tm-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; padding: 6px 12px; border-bottom: 1px solid var(--line); }
+.tm-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; min-height: 40px; padding: 7px 16px; border-bottom: 1px solid var(--line); }
 .tm-crumbs { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; font-size: 12px; min-width: 0; color: var(--muted); }
 .tm-crumbs b { color: var(--ink); font-weight: 600; }
-.tm-crumbs .tm-cs { font-family: var(--mono); font-size: 11px; color: var(--faint); }
+.tm-crumbs .tm-cs { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0; color: var(--muted); }
 .tm-crumbs button { border: 0; background: none; padding: 0; color: var(--accent); cursor: pointer; font-size: 12px; }
 .tm-crumbs button:hover { text-decoration: underline; }
 .tm-crumbs i { font-style: normal; color: var(--faint); }
-.tm-ctrls { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
-.tm-ctrls .tm-lbl { font-size: 11px; color: var(--faint); }
-.tm-ctrls .seg button { padding: 2px 8px; font-size: 11.5px; }
-.tm-stage { position: relative; margin: 6px; overflow: hidden; }
+.tm-ctrls { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.tm-ctl { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.tm-ctrls .tm-lbl { font-size: 12px; color: var(--muted); }
+.tm-ctrls .seg { gap: 4px; margin-right: 6px; }
+.tm-ctrls .seg button { height: 24px; padding: 0 9px; font-size: 11.5px; }
+.tm-stage { position: relative; margin: 8px; overflow: hidden; }
 .tm-grp, .tm-tile, .tm-blk { position: absolute; box-sizing: border-box; overflow: hidden; }
-.tm-grp { border-radius: 4px; border: 1px solid oklch(0.78 0.04 var(--h)); background: oklch(0.955 0.012 var(--h)); }
-.tm-grp.tm-d2, .tm-grp.tm-d3 { background: oklch(0.975 0.006 var(--h)); border-color: oklch(0.84 0.03 var(--h)); }
-:root[data-mode="dark"] .tm-grp { background: oklch(0.22 0.015 var(--h)); border-color: oklch(0.38 0.04 var(--h)); }
-:root[data-mode="dark"] .tm-grp.tm-d2, :root[data-mode="dark"] .tm-grp.tm-d3 { background: oklch(0.245 0.012 var(--h)); border-color: oklch(0.33 0.03 var(--h)); }
+.tm-grp { border-radius: 4px; border: 1px solid oklch(0.34 0.035 var(--h)); background: oklch(0.165 0.01 var(--h)); }
+.tm-grp.tm-d2, .tm-grp.tm-d3 { background: oklch(0.19 0.01 var(--h)); border-color: oklch(0.3 0.025 var(--h)); }
+:root[data-mode="light"] .tm-grp { background: oklch(0.975 0.008 var(--h)); border-color: oklch(0.84 0.035 var(--h)); }
+:root[data-mode="light"] .tm-grp.tm-d2, :root[data-mode="light"] .tm-grp.tm-d3 { background: oklch(0.985 0.005 var(--h)); border-color: oklch(0.88 0.025 var(--h)); }
 .tm-gh { all: unset; box-sizing: border-box; position: absolute; left: 0; right: 0; top: 0; height: 19px; display: flex; align-items: center; gap: 5px; padding: 0 6px; cursor: zoom-in; overflow: hidden; white-space: nowrap; }
 .tm-gh:hover .tm-gl { text-decoration: underline; }
 .tm-gh:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.tm-gd { width: 7px; height: 7px; border-radius: 50%; flex: none; background: oklch(0.62 0.12 var(--h)); }
-.tm-gl { font-size: 11.5px; font-weight: 600; color: var(--ink); overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
-.tm-gs { font-family: var(--mono); font-size: 10.5px; color: var(--faint); flex: 0 100 auto; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.tm-gd { width: 7px; height: 7px; border-radius: 50%; flex: none; background: oklch(0.7 0.12 var(--h)); }
+.tm-gl { font-size: 12px; font-weight: 510; color: var(--ink); overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }
+.tm-gs { font-family: var(--mono); font-size: 11px; letter-spacing: 0; color: var(--muted); flex: 0 100 auto; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .tm-tile { border: 1px solid var(--bg); border-radius: 3px; padding: 2px 4px; display: flex; flex-direction: column; }
-.tm-tile:hover, .tm-blk:hover { outline: 2px solid var(--ink); outline-offset: -2px; z-index: 2; }
+.tm-stage:focus-visible { outline-offset: 0; }
+.tm-tile:hover, .tm-blk:hover, .tm-blk:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; z-index: 2; }
 .tm-tile .tm-nm { font-family: var(--mono); font-size: 11px; line-height: 14px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tm-tile .tm-ln { font-family: var(--mono); font-size: 10.5px; line-height: 13px; color: var(--muted); white-space: nowrap; }
-.tm-blk { border-radius: 4px; border: 1px solid oklch(0.72 0.07 var(--h)); background: oklch(0.9 0.045 var(--h)); padding: 4px 7px 10px; cursor: zoom-in; display: flex; flex-direction: column; gap: 1px; }
-:root[data-mode="dark"] .tm-blk { background: oklch(0.33 0.055 var(--h)); border-color: oklch(0.5 0.07 var(--h)); }
-.tm-blk .tm-bl { font-size: 12px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tm-blk .tm-bs { font-family: var(--mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tm-blk .tm-bd { font-size: 11px; line-height: 1.35; color: var(--muted); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; margin-top: 2px; }
+.tm-tile .tm-ln { font-family: var(--mono); font-size: 11px; line-height: 13px; letter-spacing: 0; color: var(--ink); opacity: 0.72; white-space: nowrap; }
+.tm-blk { border-radius: 4px; border: 1px solid oklch(0.4 0.05 var(--h)); background: oklch(0.21 0.022 var(--h)); padding: 7px 10px 12px; cursor: zoom-in; display: flex; flex-direction: column; gap: 1px; }
+:root[data-mode="light"] .tm-blk { background: oklch(0.955 0.02 var(--h)); border-color: oklch(0.8 0.05 var(--h)); }
+.tm-blk .tm-bl { font-size: 13px; font-weight: 510; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tm-blk .tm-bs { font-family: var(--mono); letter-spacing: 0; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tm-blk .tm-bd { font-size: 12px; line-height: 17px; color: var(--muted); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; margin-top: 2px; }
 .tm-blk .tm-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; display: flex; border-top: 1px solid var(--bg); }
 .tm-blk .tm-bar i { height: 100%; box-shadow: inset -1px 0 0 var(--bg); }
-.tm-hue.tm-t0 { background: oklch(0.86 0.06 var(--h)); }
-.tm-hue.tm-t1 { background: oklch(0.81 0.075 var(--h)); }
-.tm-hue.tm-t2 { background: oklch(0.9 0.045 var(--h)); }
-:root[data-mode="dark"] .tm-hue.tm-t0 { background: oklch(0.4 0.07 var(--h)); }
-:root[data-mode="dark"] .tm-hue.tm-t1 { background: oklch(0.35 0.07 var(--h)); }
-:root[data-mode="dark"] .tm-hue.tm-t2 { background: oklch(0.45 0.06 var(--h)); }
+.tm-hue.tm-t0 { background: oklch(0.29 0.036 var(--h)); }
+.tm-hue.tm-t1 { background: oklch(0.255 0.034 var(--h)); }
+.tm-hue.tm-t2 { background: oklch(0.325 0.038 var(--h)); }
+:root[data-mode="light"] .tm-hue.tm-t0 { background: oklch(0.9 0.045 var(--h)); }
+:root[data-mode="light"] .tm-hue.tm-t1 { background: oklch(0.865 0.06 var(--h)); }
+:root[data-mode="light"] .tm-hue.tm-t2 { background: oklch(0.93 0.032 var(--h)); }
 .tm-ok { background: var(--ok-soft); } .tm-crit { background: var(--crit-soft); } .tm-warn { background: var(--warn-soft); }
-.tm-acc { background: var(--accent-soft); } .tm-grey { background: var(--line); } .tm-plain { background: var(--surface); }
-.tm-tile.tm-ok { box-shadow: inset 3px 0 0 var(--ok); } .tm-tile.tm-crit { box-shadow: inset 3px 0 0 var(--crit); }
-.tm-tile.tm-warn { box-shadow: inset 3px 0 0 var(--warn); } .tm-tile.tm-acc { box-shadow: inset 3px 0 0 var(--accent); }
-.tm-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 7px 12px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); }
+.tm-acc { background: var(--accent-soft); } .tm-grey { background: var(--line-strong); } .tm-plain { background: var(--surface); }
+.tm-tile.tm-ok { box-shadow: inset 2px 0 0 var(--ok); } .tm-tile.tm-crit { box-shadow: inset 2px 0 0 var(--crit); }
+.tm-tile.tm-warn { box-shadow: inset 2px 0 0 var(--warn); } .tm-tile.tm-acc { box-shadow: inset 2px 0 0 var(--accent); }
+.tm-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
 .tm-legend > span { display: inline-flex; gap: 5px; align-items: center; }
 .tm-sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--line); }
-.tm-legend .tm-sz { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--faint); }
-.tm-tip { position: absolute; z-index: 10; max-width: 340px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; box-shadow: 0 6px 20px rgb(0 0 0 / 0.14); pointer-events: none; display: grid; gap: 3px; }
-.tm-tip .tm-tp { font-size: 11px; color: var(--faint); }
+.tm-legend .tm-sw { border: 0; }
+.tm-legend .tm-hue { background: oklch(0.7 0.12 var(--h)); }
+.tm-legend .tm-ok { background: var(--ok); } .tm-legend .tm-crit { background: var(--crit); } .tm-legend .tm-warn { background: var(--warn); } .tm-legend .tm-acc { background: var(--accent); }
+.tm-legend .tm-plain { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.tm-legend .tm-sz { margin-left: auto; color: var(--muted); }
+.tm-tip { position: absolute; z-index: 10; max-width: 340px; background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 11px 13px; box-shadow: var(--shadow); pointer-events: none; display: grid; gap: 3px; }
+.tm-tip .tm-tp { font-size: 12px; color: var(--muted); }
 .tm-tip .tm-tn { font-family: var(--mono); font-size: 12.5px; font-weight: 500; overflow-wrap: anywhere; }
 .tm-tip .tm-tl { font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
 .tm-tip .tm-td { font-size: 12px; line-height: 1.45; }
@@ -59,7 +66,7 @@ function renderTreemap(el, opts) {
   const o = Object.assign({
     depths: [1, 2, "all"],
     depth: "all",
-    height: "max(460px, calc(100vh - 292px))",
+    height: "max(420px, calc(100vh - 380px))",
     unit: ["item", "items"],
     leafLine: () => "",
     groupLine: null,
@@ -89,14 +96,14 @@ function renderTreemap(el, opts) {
   const trail = n => { const p = []; for (let x = n.parent; x && x !== root; x = x.parent) p.unshift(x.label); return p.join(" › "); };
   const tagsHtml = tags => tags.length ? `<div class="tm-tt">${tags.map(([c, s]) => `<span class="fl ${c}">${esc(s)}</span>`).join(" ")}</div>` : "";
 
-  const segHtml = (name, list, cur, lab) => `<span class="tm-lbl">${name}</span><span class="seg" role="radiogroup" aria-label="${name}">`
-    + list.map(x => `<button type="button" role="radio" data-k="${name}" data-v="${esc(x.id ?? x)}" aria-checked="${(x.id ?? x) === cur}">${esc(lab(x))}</button>`).join("") + `</span>`;
+  const segHtml = (name, list, cur, lab) => `<span class="tm-ctl"><span class="tm-lbl">${name}</span><span class="seg" role="radiogroup" aria-label="${name}">`
+    + list.map(x => `<button type="button" role="radio" data-k="${name}" data-v="${esc(x.id ?? x)}" aria-checked="${(x.id ?? x) === cur}">${esc(lab(x))}</button>`).join("") + `</span></span>`;
   el.classList.add("pane", "tm-pane");
   el.innerHTML = `<div class="tm-head"><span class="tm-crumbs"></span><span class="tm-ctrls">`
     + (o.depths.length > 1 ? segHtml("Depth", o.depths, o.depth, d => d === "all" ? "All" : d) : "")
     + (o.sizes.length > 1 ? segHtml("Size", o.sizes, size.id, s => s.label) : "")
     + (o.colors.length > 1 ? segHtml("Color", o.colors, color.id, c => c.label) : "")
-    + `</span></div><div class="tm-stage" style="height:${o.height}"><div class="tm-tip" hidden></div></div><div class="tm-legend"></div>`;
+    + `</span></div><div class="tm-stage" tabindex="0" role="group" aria-label="Map" style="height:${o.height}"><div class="tm-tip" hidden></div></div><div class="tm-legend"></div>`;
   const stage = el.querySelector(".tm-stage"), tip = el.querySelector(".tm-tip");
 
   function worst(row, side) {
@@ -167,6 +174,9 @@ function renderTreemap(el, opts) {
   function drawBlock(n, r, frag) {
     const b = box("tm-blk", r, hueOf((n.top || n).key));
     b.group = n;
+    b.tabIndex = 0;
+    b.setAttribute("role", "button");
+    b.setAttribute("aria-label", `Zoom into ${n.label}`);
     const leaves = leavesOf(n).filter(l => leafVal(l) > 0), total = leaves.reduce((a, l) => a + leafVal(l), 0);
     const bar = leaves.map(l => `<i class="${leafCls(l)}" style="width:${(leafVal(l) / total * 100).toFixed(3)}%;--h:${leafHue(l)}"></i>`).join("");
     b.innerHTML = (r.w > 40 && r.h > 22 ? `<span class="tm-bl">${esc(n.label)}</span>` : "")
@@ -196,7 +206,13 @@ function renderTreemap(el, opts) {
       : root.items.filter(g => g.items).map(g => `<span><i class="tm-sw tm-hue tm-t0" style="--h:${hueOf(g.key)}"></i>${esc(g.label)}</span>`);
     el.querySelector(".tm-legend").innerHTML = legend.join("") + `<span class="tm-sz">Tile area = ${esc(size.note || size.label)}</span>`;
   }
-  function zoom(n) { focus = n; tip.hidden = true; render(); }
+  function zoom(n) {
+    const keepFocus = el.contains(document.activeElement);
+    focus = n;
+    tip.hidden = true;
+    render();
+    if (keepFocus) stage.focus({ preventScroll: true });
+  }
 
   function placeTip(e) {
     tip.hidden = false;
@@ -232,8 +248,9 @@ function renderTreemap(el, opts) {
     const t = e.target.closest(".tm-tile");
     if (t && t.leaf && t.leaf.parent !== focus) zoom(t.leaf.parent);
   });
-  document.addEventListener("keydown", e => {
-    if (e.key === "Escape" && focus.parent && el.offsetParent) zoom(focus.parent);
+  el.addEventListener("keydown", e => {
+    if (e.key === "Escape" && focus.parent) zoom(focus.parent);
+    if ((e.key === "Enter" || e.key === " ") && e.target.group) { e.preventDefault(); zoom(e.target.group); }
   });
   el.querySelectorAll(".tm-ctrls [data-k]").forEach(b => b.addEventListener("click", () => {
     el.querySelectorAll(`.tm-ctrls [data-k="${b.dataset.k}"]`).forEach(x => x.setAttribute("aria-checked", String(x === b)));

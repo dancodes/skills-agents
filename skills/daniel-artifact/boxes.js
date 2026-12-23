@@ -1,94 +1,98 @@
 document.head.insertAdjacentHTML("beforeend", `<style>
-.stage { display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: minmax(0, 1fr); gap: 12px; min-width: 0; height: max(480px, calc(100vh - var(--stage-top, 239px))); }
-.mapcard { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; }
-.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; min-width: 0; font-family: var(--mono); font-size: 11.5px; }
-.crumbs button { border: 0; background: transparent; padding: 1px 4px; border-radius: 4px; cursor: pointer; color: var(--muted); }
-.crumbs button:hover { background: var(--surface); color: var(--ink); }
-.crumbs button:last-child { color: var(--ink); font-weight: 500; cursor: default; }
-.crumbs i { font-style: normal; color: var(--faint); }
-.tools { display: flex; align-items: center; gap: 8px; }
-.tools .seg button { padding: 2px 8px; font-size: 11.5px; }
-.tools > span { font-size: 11.5px; color: var(--faint); }
-.map { position: relative; min-height: 0; margin: 6px; overflow: hidden; }
-.status { padding: 6px 12px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--muted); min-height: 30px; display: flex; gap: 8px; align-items: baseline; min-width: 0; }
-.status .p { font-family: var(--mono); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; max-width: 60%; }
-.status .d { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.bx, .lf { position: absolute; overflow: hidden; border-radius: 4px; cursor: pointer; }
-.bx { border: 1px solid var(--line); background: var(--panel); }
-.bx.g { background: var(--surface); }
-.bx.g.fo { background: var(--panel); border-style: dashed; }
-.bx.root { border: 0; background: transparent; cursor: default; }
-.bx.t { --bgl: 0.968; background: oklch(var(--bgl) 0.022 var(--h)); border-color: oklch(0.8 0.06 var(--h)); }
-.bx.t.alt { --bgl: 0.94; }
-.hd { height: 18px; display: flex; align-items: center; gap: 5px; padding: 0 5px; white-space: nowrap; font-family: var(--mono); font-size: 11.5px; line-height: 18px; overflow: hidden; }
-.hd .fn { color: var(--muted); flex: none; }
-.hd .tn { font-weight: 500; flex: none; }
-.bx.t > .hd .tn { color: oklch(0.36 0.12 var(--h)); }
-.bx.g > .hd { font-family: var(--sans); font-size: 12px; font-weight: 600; }
-.bx.g > .hd .sm { font-family: var(--mono); font-weight: 400; color: var(--faint); font-size: 11px; }
-.hd .mk { color: var(--accent); font-size: 11px; flex: none; }
-.hd .cnt { margin-left: auto; padding-left: 6px; color: var(--faint); font-size: 10.5px; flex: none; }
-.lf { background: var(--surface); border: 1px solid var(--line); padding: 2px 5px; font-family: var(--mono); line-height: 14px; }
-.lf .fn { display: block; font-size: 11px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lf .ty { display: block; font-size: 10.5px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lf.atom { background: oklch(0.975 0.018 var(--h)); border-color: oklch(0.82 0.05 var(--h)); }
-.lf.atom .ty { color: oklch(0.42 0.1 var(--h)); }
-.lf.val { border-style: dashed; }
-.lf.tiny { padding: 0; }
-.bx.hot, .lf.hot { outline: 2px solid var(--accent); outline-offset: -2px; z-index: 2; }
-.bx.root.hot { outline: 0; }
-:root[data-mode="dark"] .bx.t { --bgl: 0.25; background: oklch(var(--bgl) 0.035 var(--h)); border-color: oklch(0.42 0.06 var(--h)); }
-:root[data-mode="dark"] .bx.t.alt { --bgl: 0.21; }
-:root[data-mode="dark"] .bx.t > .hd .tn { color: oklch(0.88 0.08 var(--h)); }
-:root[data-mode="dark"] .lf.atom { background: oklch(0.28 0.04 var(--h)); border-color: oklch(0.42 0.06 var(--h)); }
-:root[data-mode="dark"] .lf.atom .ty { color: oklch(0.85 0.07 var(--h)); }
-.side { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; }
-.side-b { overflow-y: auto; min-height: 0; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 10px; }
-.side-b > * { flex: none; }
-.side h2 { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; }
-.side .chip { cursor: pointer; }
-.side .meta { display: grid; gap: 2px; font-family: var(--mono); font-size: 11px; color: var(--muted); word-break: break-word; }
-.side .meta i { font-style: normal; color: var(--faint); }
-.side p { margin: 0; line-height: 1.5; }
-.side table { font-size: 11.5px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; border-collapse: separate; border-spacing: 0; overflow: hidden; }
-.side td { padding: 5px 8px; white-space: normal; text-align: left; }
-.side td.fname { font-family: var(--mono); font-size: 11.5px; }
-.side td .ftype { display: block; margin-top: 2px; color: var(--faint); font-family: var(--mono); font-size: 11px; }
-.side td .ftype .chip { font-size: 10.5px; line-height: 15px; padding: 0 4px; }
-.side td .fdesc { display: block; margin-top: 2px; color: var(--muted); }
-.side tr.on td { background: var(--accent-soft); }
-.side .sec { font-size: 11px; color: var(--faint); font-family: var(--mono); }
-.side .grp { display: grid; gap: 5px; }
-.chips { display: flex; flex-wrap: wrap; gap: 4px; }
-.btn { align-self: flex-start; border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 3px 9px; font-size: 12px; cursor: pointer; }
-.btn:hover { border-color: var(--faint); }
+:where(.boxes-view) .bxs-stage { display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: minmax(0, 1fr); gap: 16px; min-width: 0; height: max(430px, calc(100vh - var(--stage-top, 240px))); }
+:where(.boxes-view) .bxs-main { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-width: 0; }
+:where(.boxes-view) .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; min-width: 0; margin-left: -5px; font-family: var(--mono); font-size: 12px; letter-spacing: 0; }
+:where(.boxes-view) .crumbs button { border: 0; background: transparent; padding: 2px 5px; border-radius: var(--radius-sm); cursor: pointer; color: var(--muted); transition: color 0.15s, background-color 0.15s; }
+:where(.boxes-view) .crumbs button:hover { background: var(--surface); color: var(--ink); }
+:where(.boxes-view) .crumbs button:last-child { color: var(--ink); font-weight: 500; cursor: default; }
+:where(.boxes-view) .crumbs i { font-style: normal; color: var(--faint); }
+:where(.boxes-view) .bxs-tools { display: flex; align-items: center; gap: 10px; }
+:where(.boxes-view) .bxs-tools > span { color: var(--muted); }
+:where(.boxes-view) .bxs-map { position: relative; min-height: 0; margin: 8px; overflow: hidden; }
+:where(.boxes-view) .bxs-map:focus-visible { outline-offset: 0; }
+:where(.boxes-view) .bxs-status { padding: 9px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); min-height: 38px; display: flex; gap: 10px; align-items: baseline; min-width: 0; }
+:where(.boxes-view) .bxs-status .p { font-family: var(--mono); letter-spacing: 0; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; max-width: 60%; }
+:where(.boxes-view) .bxs-status .d { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+:where(.boxes-view) .bx, :where(.boxes-view) .lf { position: absolute; overflow: hidden; border-radius: var(--radius-sm); cursor: pointer; }
+:where(.boxes-view) .bx { border: 1px solid var(--line); background: var(--bg); }
+:where(.boxes-view) .bx.g { border-color: var(--line-strong); }
+:where(.boxes-view) .bx.g.fo { background: var(--panel); border-color: var(--line); }
+:where(.boxes-view) .bx.root { border: 0; background: transparent; cursor: default; }
+:where(.boxes-view) .bx.t { background: oklch(0.185 0.016 var(--h)); border-color: oklch(0.34 0.045 var(--h)); }
+:where(.boxes-view) .bx.t.alt { background: oklch(0.155 0.012 var(--h)); }
+:where(.boxes-view) .hd { height: 18px; display: flex; align-items: center; gap: 5px; padding: 0 5px; white-space: nowrap; font-family: var(--mono); font-size: 11.5px; letter-spacing: 0; line-height: 18px; overflow: hidden; }
+:where(.boxes-view) .hd .fn { color: var(--muted); flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+:where(.boxes-view) .hd .tn { font-weight: 500; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+:where(.boxes-view) .bx.t > .hd .tn { color: oklch(0.86 0.07 var(--h)); }
+:where(.boxes-view) .bx.g > .hd { font-family: var(--sans); font-size: 12px; font-weight: 510; }
+:where(.boxes-view) .bx.g > .hd .sm { font-family: var(--mono); font-weight: 400; color: var(--muted); font-size: 11px; }
+:where(.boxes-view) .hd .mk { color: var(--accent); font-size: 11px; flex: none; }
+:where(.boxes-view) .hd .cnt { margin-left: auto; padding-left: 6px; color: var(--muted); font-size: 11px; flex: none; }
+:where(.boxes-view) .lf { background: var(--bg); border: 1px solid var(--line); padding: 2px 5px; font-family: var(--mono); letter-spacing: 0; line-height: 14px; }
+:where(.boxes-view) .lf .fn { display: block; font-size: 11px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:where(.boxes-view) .lf .ty { display: block; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:where(.boxes-view) .lf.atom { background: oklch(0.2 0.026 var(--h)); border-color: oklch(0.34 0.045 var(--h)); }
+:where(.boxes-view) .lf.atom .ty { color: oklch(0.82 0.06 var(--h)); }
+:where(.boxes-view) .lf.val { border-style: dashed; border-color: var(--line-strong); }
+:where(.boxes-view) .lf.tiny { padding: 0; }
+:where(.boxes-view) .bx.hot, :where(.boxes-view) .lf.hot, :where(.boxes-view) .bx:focus-visible, :where(.boxes-view) .lf:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; z-index: 2; }
+:where(.boxes-view) .bx.root.hot { outline: 0; }
+:root[data-mode="light"] :where(.boxes-view) .bx.t { background: oklch(0.975 0.014 var(--h)); border-color: oklch(0.83 0.05 var(--h)); }
+:root[data-mode="light"] :where(.boxes-view) .bx.t.alt { background: oklch(0.955 0.02 var(--h)); }
+:root[data-mode="light"] :where(.boxes-view) .bx.t > .hd .tn { color: oklch(0.38 0.12 var(--h)); }
+:root[data-mode="light"] :where(.boxes-view) .lf.atom { background: oklch(0.965 0.022 var(--h)); border-color: oklch(0.83 0.05 var(--h)); }
+:root[data-mode="light"] :where(.boxes-view) .lf.atom .ty { color: oklch(0.42 0.1 var(--h)); }
+:where(.boxes-view) .bxs-side { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; }
+:where(.boxes-view) .bxs-side-b { overflow-y: auto; min-height: 0; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 14px; }
+:where(.boxes-view) .bxs-side-b > * { flex: none; }
+:where(.boxes-view) .bxs-side h2 { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 13px; line-height: 20px; }
+:where(.boxes-view) .bxs-side .chip { cursor: pointer; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+:where(.boxes-view) .bxs-side .meta { display: grid; gap: 4px; font-family: var(--mono); font-size: 11.5px; letter-spacing: 0; color: var(--ink); overflow-wrap: anywhere; }
+:where(.boxes-view) .bxs-side .meta i { font-style: normal; color: var(--muted); }
+:where(.boxes-view) .bxs-side .legend > span { display: block; }
+:where(.boxes-view) .bxs-side p { margin: 0; color: var(--muted); }
+:where(.boxes-view) .bxs-side table { font-size: 12px; }
+:where(.boxes-view) .bxs-side td { padding: 9px 0; white-space: normal; text-align: left; }
+:where(.boxes-view) .bxs-side td.fname { font-family: var(--mono); font-size: 12px; letter-spacing: 0; overflow-wrap: anywhere; }
+:where(.boxes-view) .bxs-side td .ftype { display: block; margin-top: 2px; color: var(--muted); font-size: 11.5px; }
+:where(.boxes-view) .bxs-side td .ftype .chip { font-size: 11px; line-height: 16px; }
+:where(.boxes-view) .bxs-side td .fdesc { display: block; margin-top: 2px; font-family: var(--sans); line-height: 18px; color: var(--muted); overflow-wrap: break-word; }
+:where(.boxes-view) .bxs-side tr.on td { background: var(--accent-soft); box-shadow: -8px 0 0 var(--accent-soft), 8px 0 0 var(--accent-soft); }
+:where(.boxes-view) .bxs-side .sec { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+:where(.boxes-view) .bxs-side .grp { display: grid; gap: 7px; }
+:where(.boxes-view) .bxs-side .btn { align-self: flex-start; }
+:where(.boxes-view) .chips { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
 @media (max-width: 960px) {
-  .stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; height: auto; }
-  .map { height: 520px; }
-  .side-b { max-height: 560px; }
+  :where(.boxes-view) .bxs-stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; height: auto; }
+  :where(.boxes-view) .bxs-map { height: 520px; }
+  :where(.boxes-view) .bxs-side-b { max-height: 560px; }
+  :where(.boxes-view) .bxs-status { flex-wrap: wrap; }
+  :where(.boxes-view) .bxs-status .d { white-space: normal; }
 }
 </style>`);
 
 function renderBoxes(host, opts) {
+  readTypes();
   const { title = "Root", groups, index = [], atoms = [], src = "" } = opts;
   const ATOMS = new Set(atoms);
   const isClass = n => TYPES[n] && TYPES[n].kind !== "external";
   const classNames = Object.keys(TYPES).filter(isClass);
-  host.innerHTML = `<div class="stage">
-    <div class="pane mapcard">
+  host.classList.add("boxes-view");
+  host.innerHTML = `<div class="bxs-stage">
+    <div class="pane bxs-main">
       <div class="pane-h"><nav class="crumbs" aria-label="Zoom path"></nav>
-        <div class="tools"><span>Depth</span><div class="seg depth" role="radiogroup" aria-label="Depth">
+        <div class="bxs-tools"><span>Depth</span><div class="seg depth" role="radiogroup" aria-label="Depth">
           ${[2, 3, 4, 99].map(d => `<button type="button" role="radio" data-depth="${d}" aria-checked="${d === 2}">${d === 99 ? "All" : d}</button>`).join("")}
         </div></div></div>
-      <div class="map"></div>
-      <div class="status"></div>
+      <div class="bxs-map" tabindex="0" role="group" aria-label="Map of classes"></div>
+      <div class="bxs-status"></div>
     </div>
-    <aside class="pane side">
-      <div class="pane-h"><span><b class="side-title"></b></span><span class="side-count"></span></div>
-      <div class="side-b"></div>
+    <aside class="pane bxs-side">
+      <div class="pane-h"><span><b class="bxs-title"></b></span><span class="bxs-count"></span></div>
+      <div class="bxs-side-b"></div>
     </aside></div>`;
   const $ = s => host.querySelector(s);
-  const mapEl = $(".map"), statusEl = $(".status"), sideEl = $(".side-b"), crumbsEl = $(".crumbs");
+  const mapEl = $(".bxs-map"), statusEl = $(".bxs-status"), sideEl = $(".bxs-side-b"), crumbsEl = $(".crumbs");
 
   const boxRef = ty => { const r = refOf(ty); return r && !ATOMS.has(r) ? r : null; };
   const atomRef = ty => { const r = refOf(ty); return r && ATOMS.has(r) ? r : null; };
@@ -162,6 +166,7 @@ function renderBoxes(host, opts) {
   function drawNode(n, x, y, w, h, depth) {
     const el = document.createElement("div");
     el._n = n;
+    if (!n.root) { el.tabIndex = 0; el.setAttribute("role", "button"); el.setAttribute("aria-label", nodeLabel(n)); }
     let style = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;`;
     if (!n.kids) {
       el.className = "lf" + (n.atom ? " atom" : "") + (n.val ? " val" : "");
@@ -198,9 +203,11 @@ function renderBoxes(host, opts) {
   function draw() {
     const W = mapEl.clientWidth, H = mapEl.clientHeight;
     if (!W || !H) return;
+    const keepFocus = mapEl.contains(document.activeElement);
     mapEl.innerHTML = "";
     hot = null;
     mapEl.appendChild(drawNode(path[path.length - 1], 0, 0, W, H, 0));
+    if (keepFocus) mapEl.focus({ preventScroll: true });
     crumbsEl.innerHTML = path.map((n, i) => `${i ? "<i>›</i>" : ""}<button type="button" data-i="${i}">${treeEsc(nodeLabel(n))}</button>`).join("");
   }
   function go(nextPath, nextFocus) {
@@ -231,7 +238,7 @@ function renderBoxes(host, opts) {
     for (let e = el; e && e !== mapEl; e = e.parentElement) if (e._n) out.unshift(e._n);
     return out;
   };
-  const DEFAULT_STATUS = `<span class="d">Click a box to zoom in. Esc goes out. Mouse back and forward retrace your steps. Click a cell to see its field.</span>`;
+  const DEFAULT_STATUS = `<span class="d">Click a box to zoom in. Esc goes out. Mouse back and forward retrace your steps.</span>`;
   function setStatus(el) {
     if (!el) { statusEl.innerHTML = DEFAULT_STATUS; return; }
     const n = el._n;
@@ -250,7 +257,7 @@ function renderBoxes(host, opts) {
     return out;
   }
   function drawSide() {
-    const titleEl = $(".side-title"), countEl = $(".side-count");
+    const titleEl = $(".bxs-title"), countEl = $(".bxs-count");
     sideEl.scrollTop = 0;
     if (!focus) {
       titleEl.textContent = "All classes";
@@ -307,16 +314,21 @@ function renderBoxes(host, opts) {
     if (chain.length < 2) return;
     go(path.concat(chain.slice(1)), n.type ? { type: n.type } : null);
   });
-  document.addEventListener("keydown", e => {
-    if (!host.offsetParent) return;
+  mapEl.addEventListener("focusin", e => { if (e.target._n) setStatus(e.target); });
+  mapEl.addEventListener("keydown", e => {
+    if ((e.key !== "Enter" && e.key !== " ") || !e.target._n) return;
+    e.preventDefault();
+    e.target.click();
+  });
+  host.addEventListener("keydown", e => {
     if (e.key === "Escape") zoomTo(path.length - 2);
     else if (e.altKey && e.key === "ArrowLeft") { e.preventDefault(); goBack(); }
     else if (e.altKey && e.key === "ArrowRight") { e.preventDefault(); goForward(); }
   });
   const isSideButton = e => e.button === 3 || e.button === 4;
-  document.addEventListener("mousedown", e => { if (isSideButton(e) && host.offsetParent) e.preventDefault(); });
-  document.addEventListener("mouseup", e => {
-    if (!isSideButton(e) || !host.offsetParent) return;
+  host.addEventListener("mousedown", e => { if (isSideButton(e)) e.preventDefault(); });
+  host.addEventListener("mouseup", e => {
+    if (!isSideButton(e)) return;
     e.preventDefault();
     e.button === 3 ? goBack() : goForward();
   });
@@ -331,9 +343,11 @@ function renderBoxes(host, opts) {
     draw();
   }));
 
+  const fitStage = () => { if (host.offsetParent) $(".bxs-stage").style.setProperty("--stage-top", Math.ceil(host.getBoundingClientRect().top + scrollY + 20) + "px"); };
   let raf = 0;
-  new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); }).observe(mapEl);
+  new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { fitStage(); draw(); }); }).observe(mapEl);
   statusEl.innerHTML = DEFAULT_STATUS;
+  fitStage();
   draw();
   drawSide();
   return { openType, zoomTo, goBack, goForward };
