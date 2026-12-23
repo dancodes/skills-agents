@@ -82,8 +82,8 @@ working copy and its bookmarks stay exactly as you found them.
 
 Artifact:
 - Load the `daniel-artifact` skill for the style, then the `findings-report`
-  skill for the page structure, and follow both. Keep the Light / Dark switch;
-  light is the default.
+  skill for the page structure, and follow both. Keep the Dark / Light switch;
+  dark is the default.
 - Title: "<title>". Icon: "code".
 - Page text in ASD-STE100 Simplified Technical English: short sentences, one
   idea each, active voice.
