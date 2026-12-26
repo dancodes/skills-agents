@@ -26,6 +26,15 @@ step. Put the permission in the brief, or do that step yourself.
   label. Agents in one Chrome share cookies, so on ticket sites one agent's
   order cancels another's. Pass its `pageId` on every call. Close it when
   you are done. Never touch a tab you did not open.
+- At most 2 sessions can use `stealth-chrome` at the same time, each with its
+  own Chrome. All agents of one session share its connection. The second
+  Chrome has its own profile, so logins from the first are not there.
+- "All 2 stealth Chromes are in use by other sessions", or "Could not
+  connect to Chrome" with cause "Target closed", means that other sessions
+  hold the browser. Do not kill their processes. Use the web search and web
+  fetch tools instead, and say in the report that you used no live browser.
+- If a result says that page ids changed after a reconnect, call
+  `list_pages` again and use the new ids.
 
 ## 3. Get to the data
 
@@ -87,11 +96,28 @@ step. Put the permission in the brief, or do that step yourself.
   to beat, the tool list from step 2, the URL patterns, ids and counting
   method that worked, a budget of about 40 browser calls, and one output
   row format.
+- Also put in the brief: close your own tabs when you are done, and never
+  run `stealth-chrome release`. It drops the connection for the whole
+  session, so the other agents lose it too.
 - Use Sonnet for browsing agents. An agent takes about 8 to 10 minutes.
 - Merge the rows into one table. Rank by the user's measure, and state
   any adjustments you made (part days, unit conversions).
 
-## 7. Report
+## 7. Clean up
+
+Always do this before the report, also when the research failed or stopped
+early. A session that keeps its Chrome blocks other sessions.
+
+1. Wait until all agents are done.
+2. Close every tab you opened with `close_page`. The last open tab cannot be
+   closed, so leave it.
+3. In the main session, run `stealth-chrome release` in Bash. It frees only
+   your session's Chrome. The next browser call connects again.
+
+A Chrome is also freed automatically after 20 minutes without a browser
+call. That is a safety net and does not replace this step.
+
+## 8. Report
 
 Give every value with its source URL and the date you read it. Mark each
 value as shown on the page, calculated by you, or unverified.
